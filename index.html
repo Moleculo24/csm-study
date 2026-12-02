@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CSM">
+<meta name="theme-color" content="#f4f1ea">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>CSM</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d2330;--mute:#6b7280;--line:#e5e1d8;--acc:#0b5cab;--acc2:#eef3fb;--ok:#1f8a4c;--okbg:#e3f4e9;--bad:#c0392b;--badbg:#fbe4e1;--warn:#b97f00;--srcbg:#faf6ec}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"SF Pro Text","Segoe UI",Arial,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 6px) 14px calc(86px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:8px 0 12px}h2{font-size:18px;margin:18px 0 8px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;color:inherit;background:#eceae4}
+button:disabled{opacity:.55}
+textarea{font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;width:100%;background:#fff;color:var(--ink);unicode-bidi:plaintext;resize:vertical}
+input,select{font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;width:100%;background:#fff;color:var(--ink)}
+.primary{background:var(--acc);color:#fff;font-weight:600;width:100%}
+.ghost{background:transparent;color:var(--acc);padding:8px 6px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 10px rgba(0,0,0,.06);margin-bottom:12px}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.tag{display:inline-block;background:var(--acc2);color:var(--acc);padding:1px 9px;border-radius:10px;font-size:13px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);margin-bottom:8px}
+.q{font-size:20px;font-weight:600;margin:4px 0 14px;unicode-bidi:plaintext}
+.blank{display:inline-block;min-width:64px;border-bottom:3px solid var(--acc);margin:0 3px}
+.opt,.step{display:block;width:100%;text-align:right;background:#f2f3f6;margin:7px 0;line-height:1.4;unicode-bidi:plaintext}
+.opt.right{background:var(--okbg);outline:2px solid var(--ok)}.opt.wrong{background:var(--badbg);outline:2px solid var(--bad)}
+.step.used{opacity:.3;pointer-events:none}
+.picked{min-height:44px;border:2px dashed #cfd6e0;border-radius:12px;padding:4px 10px;margin-bottom:8px}
+.picked div{padding:6px 0;border-bottom:1px solid #eee;unicode-bidi:plaintext}.picked div:last-child{border:0}
+.picked .ok{color:var(--ok)}.picked .no{color:var(--bad)}
+.ans{margin-top:14px;padding:14px;border-radius:12px;background:var(--okbg);unicode-bidi:plaintext}
+.ans.badans{background:var(--badbg)}
+.src{margin-top:10px;font-size:15px;color:#3c4656;background:var(--srcbg);border-right:4px solid var(--warn);padding:10px 12px;border-radius:8px;white-space:pre-line;unicode-bidi:plaintext}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.rate.three{grid-template-columns:repeat(3,1fr)}
+.rate button{color:#fff;font-weight:600;font-size:15px;padding:12px 2px;line-height:1.2}
+.rate small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.r1{background:var(--bad)}.r2{background:var(--warn)}.r3{background:var(--ok)}.r4{background:var(--acc)}
+.bar{height:8px;background:#e3ded3;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.bar.two{display:flex}.bar.two i:first-child{background:var(--ok)}.bar.two i:nth-child(2){background:#8db6e6}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat b{display:block;font-size:26px}
+nav[hidden]{display:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;background:none;padding:6px 0;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:22px;line-height:1}
+nav button.on{color:var(--acc);font-weight:600}
+.res{border-bottom:1px solid var(--line);padding:12px 0}.res:last-child{border:0}
+.res .t{unicode-bidi:plaintext;font-size:16px}
+mark{background:#ffe680;border-radius:3px;padding:0 1px}
+.pg{white-space:normal}.pg p{margin:0 0 6px;unicode-bidi:plaintext}
+.pg p.h{font-weight:700;margin-top:12px;color:var(--acc)}
+.pg p.hl{background:#fff6cc;border-radius:6px}
+.toc1{font-weight:700;padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.toc2{padding:9px 14px 9px 0;border-bottom:1px solid #f0ede6;display:flex;justify-content:space-between;font-size:15px}
+.toc3{padding:7px 28px 7px 0;font-size:14px;color:#3c4656;display:flex;justify-content:space-between}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 0}.chk input{width:22px;height:22px}
+.banner{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:14px;right:14px;background:var(--acc);color:#fff;padding:12px;border-radius:12px;z-index:20;text-align:center}
+.center{text-align:center}
+.lock{max-width:420px;margin:12vh auto 0}
+.big{font-size:46px}
+.err{color:var(--bad);margin-top:8px}
+.pill{display:inline-block;padding:6px 12px;border-radius:20px;background:#eceae4;margin:3px;font-size:14px}
+.pill.on{background:var(--acc);color:#fff}
+.sbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e3ded3;margin-top:6px}.sbar i{height:100%}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:7px}
+.secrow{border-top:1px solid #f0ede6;padding:8px 0;margin-top:6px}
+.maph{cursor:pointer}
+.trow{display:flex;align-items:center;gap:4px;border-bottom:1px solid #f0ede6}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<nav id="nav" hidden>
+  <button data-t="study"><span>🧠</span>לימוד</button>
+  <button data-t="exam"><span>📝</span>מבחנים</button>
+  <button data-t="scen"><span>🎭</span>תרחישים</button>
+  <button data-t="search"><span>🔎</span>חיפוש</button>
+  <button data-t="read"><span>📖</span>מדריך</button>
+  <button data-t="prog"><span>📊</span>התקדמות</button>
+</nav>
+<script>
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const DAY = 864e5;
+let D = null;           // decrypted data: {toc,pages,chunks,cards,built}
+let tab = "study";
+
+/* ---------------- storage ---------------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("csm_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { localStorage.setItem("csm_" + k, JSON.stringify(v)); }
+};
+let P = store.get("prog", {});            // id -> {S,D,due,last,reps,lapses}
+let S = Object.assign({ac:["E195","A320","A321"], chs:null, perDay:20, order:"manual"}, store.get("settings", {}));
+const saveP = () => store.set("prog", P), saveS = () => store.set("settings", S);
+const today = () => new Date().toLocaleDateString("en-CA");
+function newToday() { const n = store.get("new", {}); return n[today()] || 0; }
+function bumpNew() { const n = {}; n[today()] = newToday() + 1; store.set("new", n); }
+let FLAGS = new Set(store.get("flags", []));
+const saveFlags = () => store.set("flags", [...FLAGS]);
+let BAD = new Set(store.get("bad", []));          // questions she reported as wrong: hidden
+const saveBad = () => store.set("bad", [...BAD]);
+let H = store.get("hist", {});          // id -> [sum, n, lastOk]   score: wrong 0, hard .6, ok 1
+function record(id, q) { const h = H[id] || [0, 0, 1]; h[0] += q; h[1]++; h[2] = q >= .5 ? 1 : 0; H[id] = h; store.set("hist", H); }
+// 0 not checked, 1 weak, 2 medium, 3 strong
+function level(id) {
+  const h = H[id], st = P[id];
+  if (!h) return st ? (st.S >= 7 ? 3 : 2) : 0;
+  const acc = h[0] / h[1];
+  if (!h[2] || acc < .5 || (st && st.lapses >= 3 && st.S < 3)) return 1;
+  if (acc >= .85 && (!st || st.lapses < 2 || st.S >= 7)) return 3;
+  return 2;
+}
+const LV = ["#c9c4b8", "#c0392b", "#d9a400", "#1f8a4c"], LVN = ["לא נבדק", "חלש", "בינוני", "חזק"];
+const sec2 = s => s.split(".").slice(0, 2).join(".");
+const tocOf = no => D.toc.find(t => t[1].trim().startsWith(no + " ") || t[1].trim().startsWith(no + ". "));
+const secTitle = no => { const t = tocOf(no); return t ? t[1].trim() : no; };
+const secPage = no => { const t = tocOf(no); return t ? t[2] : null; };
+
+/* ---------------- crypto ---------------- */
+const b64 = { enc: b => btoa(String.fromCharCode(...new Uint8Array(b))), dec: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)) };
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:310000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, true, ["decrypt"]);
+}
+async function openData(pw) {
+  const buf = new Uint8Array(await (await fetch("data.enc", {cache:"no-cache"}).catch(() => caches.match("data.enc"))).arrayBuffer());
+  if (String.fromCharCode(...buf.slice(0,4)) !== "CSM1") throw new Error("bad file");
+  const salt = buf.slice(4,20), iv = buf.slice(20,32), ct = buf.slice(32);
+  let key;
+  if (pw) key = await deriveKey(pw, salt);
+  else { const raw = store.get("key"); if (!raw) throw new Error("nokey"); key = await crypto.subtle.importKey("raw", b64.dec(raw), "AES-GCM", true, ["decrypt"]); }
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv}, key, ct);
+  const json = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  if (pw) store.set("key", b64.enc(await crypto.subtle.exportKey("raw", key)));
+  return json;
+}
+
+/* ---------------- FSRS-4.5 ---------------- */
+const W = [0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
+const F = 19/81, DEC = -0.5, clamp = (x,a,b) => Math.min(b, Math.max(a, x));
+const retr = (t, s) => Math.pow(1 + F * t / s, DEC);
+const initD = g => clamp(W[4] - (g-3) * W[5], 1, 10);
+const nextD = (d, g) => clamp(W[7] * initD(4) + (1 - W[7]) * (d - W[6] * (g-3)), 1, 10);
+const ivl = s => clamp(Math.round(s), 1, 365);
+function rate(id, g) {            // g: 1 again, 2 hard, 3 good, 4 easy
+  const now = Date.now(); let st = P[id];
+  if (!st) { st = {S: W[g-1], D: initD(g), reps: 0, lapses: 0}; bumpNew(); }
+  else {
+    const t = Math.max(0, (now - st.last) / DAY), r = retr(t, st.S);
+    if (g === 1) { st.lapses++; st.S = Math.min(st.S, W[11] * Math.pow(st.D, -W[12]) * (Math.pow(st.S + 1, W[13]) - 1) * Math.exp((1 - r) * W[14])); }
+    else if (t < 0.5 && st.S < 1) st.S = st.S * (g === 2 ? 1.2 : g === 3 ? 1.6 : 2.5);   // same-day relearning step
+    else st.S = st.S * (1 + Math.exp(W[8]) * (11 - st.D) * Math.pow(st.S, -W[9]) * (Math.exp((1 - r) * W[10]) - 1) * (g === 2 ? W[15] : 1) * (g === 4 ? W[16] : 1));
+    st.D = nextD(st.D, g);
+  }
+  st.reps++; st.last = now;
+  st.due = g === 1 ? now + 60e3 : g === 2 && st.S < 1 ? now + 10 * 60e3 : now + ivl(st.S) * DAY;
+  P[id] = st; saveP();
+  return st;
+}
+const fmtIvl = d => d < 1 ? "היום" : d < 30 ? d + " ימ'" : Math.round(d / 30) + " חו'";
+function preview(id, g) {
+  const st = P[id];
+  if (!st) return g === 1 ? "דק'" : g === 2 ? "10 דק'" : fmtIvl(ivl(W[g-1]));
+  const t = Math.max(0, (Date.now() - st.last) / DAY), r = retr(t, st.S);
+  if (g === 1) return "דק'";
+  const s = (t < 0.5 && st.S < 1) ? st.S * (g === 2 ? 1.2 : g === 3 ? 1.6 : 2.5)
+    : st.S * (1 + Math.exp(W[8]) * (11 - st.D) * Math.pow(st.S, -W[9]) * (Math.exp((1 - r) * W[10]) - 1) * (g === 2 ? W[15] : 1) * (g === 4 ? W[16] : 1));
+  return fmtIvl(ivl(s));
+}
+
+/* ---------------- card filtering ---------------- */
+const chapters = () => D.toc.filter(t => t[0] === 1 && /פרק\s*\d/.test(t[1]));
+const chNum = t => { const m = t.match(/פרק\s*(\d+)/); return m ? +m[1] : 0; };
+function activeCards(extra) {
+  return D.cards.filter(c => !BAD.has(c.id) && (!c.ac || c.ac.some(a => S.ac.includes(a))) && (!S.chs || S.chs.includes(c.ch)) && (!extra || extra(c)));
+}
+
+/* ---------------- card renderer ---------------- */
+const TYPE = {qa:"שאלה", cloze:"השלמה", mcq:"בחירה", order:"סדר פעולות", scenario:"תרחיש", tf:"נכון / לא נכון"};
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function srcBox(c) { return `<div class="src">📖 מתוך המדריך · סעיף ${esc(c.sec)} · עמ' ${c.page}\n${esc(c.src)}</div><button class="ghost" data-open="${c.page}">פתח את העמוד במדריך ←</button>`; }
+// mode: "study" (FSRS buttons) | "exam" (right/wrong)
+function renderCard(el, c, mode, done, skip) {
+  const st = P[c.id];
+  let h = `<div class="card"><div class="meta"><span class="tag">${TYPE[c.type] || ""}</span><button class="ghost srcbtn" style="padding:2px 4px;font-size:13px">📖 סעיף ${esc(c.sec)} · עמ' ${c.page}</button>${c.ac ? `<span>✈️ ${c.ac.join(" / ")}</span>` : ""}${!st && mode === "study" ? '<span class="tag" style="background:#fff3d6;color:#8a5a00">חדש</span>' : ""}<button class="ghost rep" title="יש טעות בשאלה" style="margin-inline-start:auto;font-size:17px;padding:0 6px;line-height:1">⚠</button><button class="ghost flag" title="סמני שאלה" style="font-size:22px;padding:0 4px;line-height:1">${FLAGS.has(c.id) ? "⭐" : "☆"}</button></div>`;
+  h += `<div class="q">${esc(c.q).replace("___", '<span class="blank"></span>')}</div>`;
+  if (c.type === "mcq" || c.type === "tf") {
+    const opts = c.type === "tf" ? ["נכון", "לא נכון"] : c.opts, ok = c.type === "tf" ? (c.ok ? 0 : 1) : c.ok;
+    const ord = c.type === "tf" ? [0, 1] : shuffle(opts.map((_, i) => i));
+    h += ord.map(i => `<button class="opt" data-i="${i}" data-ok="${i === ok ? 1 : 0}">${esc(opts[i])}</button>`).join("");
+  } else if (c.type === "order") {
+    h += `<div class="mute">הקישי על השלבים לפי הסדר:</div><div class="picked" id="picked"></div>` + shuffle(c.steps.map((_, i) => i)).map(i => `<button class="step" data-i="${i}">${esc(c.steps[i])}</button>`).join("");
+  } else {
+    h += `<div class="mute" style="margin-bottom:8px">נסי לענות בראש (או בקול) — ורק אז לחשוף.</div><button class="primary" id="show">הצג תשובה</button>`;
+  }
+  h += `<div id="after"></div></div>`;
+  el.innerHTML = h;
+  $(".srcbtn", el).onclick = () => openPage(c.page, null, tab, c.src);
+  $(".rep", el).onclick = () => { if (confirm("לסמן שיש בשאלה טעות?\nהיא תוסתר מהלימוד ומהמבחנים. אפשר להחזיר אותה בלשונית ״התקדמות״.")) { BAD.add(c.id); saveBad(); if (skip) skip(); } };
+  $(".flag", el).onclick = e => { if (FLAGS.has(c.id)) FLAGS.delete(c.id); else FLAGS.add(c.id); saveFlags(); e.target.textContent = FLAGS.has(c.id) ? "⭐" : "☆"; };
+  const answerText = c.a || (c.steps ? c.steps.map((s, i) => (i + 1) + ". " + s).join("\n") : "");
+  const after = (auto) => {      // auto: true=correct, false=wrong, null=self-graded
+    let a = `<div class="ans ${auto === false ? "badans" : ""}"><b>${auto === false ? "✗ התשובה הנכונה:" : auto ? "✓ נכון!" : "תשובה:"}</b><div style="white-space:pre-line">${esc(answerText)}</div>${srcBox(c)}</div>`;
+    if (mode === "study") {
+      if (auto === false) a += `<div class="rate" style="grid-template-columns:1fr"><button class="r1" data-g="1">המשך (יחזור בקרוב)</button></div>`;
+      else a += `<div class="rate ${auto ? "three" : ""}">${auto ? "" : `<button class="r1" data-g="1">לא ידעתי<small>${preview(c.id,1)}</small></button>`}<button class="r2" data-g="2">קשה<small>${preview(c.id,2)}</small></button><button class="r3" data-g="3">טוב<small>${preview(c.id,3)}</small></button><button class="r4" data-g="4">קל<small>${preview(c.id,4)}</small></button></div>`;
+    } else {
+      if (auto === null) a += `<div class="rate" style="grid-template-columns:1fr 1fr"><button class="r1" data-x="0">טעיתי</button><button class="r3" data-x="1">ידעתי</button></div>`;
+      else a += `<div class="rate" style="grid-template-columns:1fr"><button class="primary" data-x="${auto ? 1 : 0}">הבא</button></div>`;
+    }
+    $("#after", el).innerHTML = a;
+    $$("[data-g]", el).forEach(b => b.onclick = () => done(+b.dataset.g));
+    $$("[data-x]", el).forEach(b => b.onclick = () => done(+b.dataset.x));
+    $$("[data-open]", el).forEach(b => b.onclick = () => openPage(+b.dataset.open, null, tab, c.src));
+    $("#after", el).scrollIntoView({behavior: "smooth", block: "nearest"});
+  };
+  $$(".opt", el).forEach(b => b.onclick = () => {
+    $$(".opt", el).forEach(x => { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("right"); });
+    const good = b.dataset.ok === "1"; if (!good) b.classList.add("wrong");
+    after(good);
+  });
+  let pos = 0, mistakes = 0;
+  $$(".step", el).forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, good = i === pos; if (!good) mistakes++;
+    $("#picked", el).insertAdjacentHTML("beforeend", `<div class="${good ? "ok" : "no"}">${pos + 1}. ${esc(c.steps[i])} ${good ? "✓" : "✗ (מקומו: " + (i + 1) + ")"}</div>`);
+    b.classList.add("used"); pos++;
+    if (pos === c.steps.length) after(mistakes === 0);
+  });
+  if ($("#show", el)) $("#show", el).onclick = () => { $("#show", el).remove(); after(null); };
+}
+
+/* ---------------- STUDY ---------------- */
+let sess = null;   // {queue:[ids], done:n, label}
+function buildSession(filter, label, cram) {
+  const now = Date.now(), cards = activeCards(filter);
+  if (cram) return {queue: shuffle(cards.map(c => c.id)), done: 0, total: cards.length, label, cram: true};
+  const due = cards.filter(c => P[c.id] && P[c.id].due <= now + 30 * 60e3).sort((a, b) => P[a.id].due - P[b.id].due).map(c => c.id);
+  let fresh = cards.filter(c => !P[c.id]);
+  if (S.order === "mixed") fresh = shuffle(fresh);
+  const n = Math.max(0, S.perDay - newToday());
+  const q = shuffle(due).concat(fresh.slice(0, n).map(c => c.id));
+  return {queue: q, done: 0, total: q.length, label};
+}
+const byId = id => D.cards.find(c => c.id === id);
+function viewStudy() {
+  const v = $("#view");
+  if (!sess || !sess.queue.length) {
+    const cards = activeCards(), now = Date.now();
+    const due = cards.filter(c => P[c.id] && P[c.id].due <= now).length;
+    const fresh = cards.filter(c => !P[c.id]).length, left = Math.max(0, S.perDay - newToday());
+    const learned = cards.filter(c => P[c.id]).length;
+    v.innerHTML = `<h1>לימוד</h1>
+      ${sess && sess.done ? `<div class="card center"><div class="big">🎉</div><b>סיימת את הסשן!</b><div class="mute">${sess.done} כרטיסים</div></div>` : ""}
+      <div class="card"><div class="stat"><div><b>${due}</b><span class="mute">לחזרה היום</span></div><div><b>${Math.min(left, fresh)}</b><span class="mute">חדשים היום</span></div><div><b>${learned}/${cards.length}</b><span class="mute">נלמדו</span></div></div>
+      <div class="bar" style="margin-top:14px"><i style="width:${cards.length ? 100 * learned / cards.length : 0}%"></i></div></div>
+      <button class="primary" id="go" ${due + Math.min(left, fresh) ? "" : "disabled"}>התחילי ▸</button>
+      ${!due && !Math.min(left, fresh) ? `<p class="mute center">אין כרטיסים לעכשיו. ${fresh ? "המכסה היומית של חדשים הושלמה — " : ""}אפשר להוסיף עוד חדשים:</p><button id="more" style="width:100%">+10 כרטיסים חדשים</button>` : ""}
+      <div class="row" style="margin-top:10px"><button id="flg">⭐ מסומנות (${activeCards(c => FLAGS.has(c.id)).length})</button><button id="wk">🔴 חלשות (${activeCards(c => level(c.id) === 1).length})</button></div>
+      <h2>תרגול לפי פרק</h2><div class="mute">חזרה חופשית על כל הכרטיסים של פרק (נשמר בהתקדמות)</div>
+      ${chapters().map(t => { const n = chNum(t[1]); const k = activeCards(c => c.ch === n).length; return k ? `<button class="toc2" style="width:100%;background:none;border-radius:0" data-cram="${n}"><span>${esc(t[1])}</span><span class="mute">${k} ›</span></button>` : ""; }).join("")}
+      <p class="mute center" style="margin-top:20px">חזרה מרווחת (FSRS): כרטיס שאת יודעת יחזור בעוד ימים/שבועות, כרטיס ששכחת — עוד דקה.</p>`;
+    if ($("#go")) $("#go").onclick = () => { sess = buildSession(null, "יומי"); viewStudy(); };
+    if ($("#more")) $("#more").onclick = () => { const n = store.get("new", {}); n[today()] = newToday() - 10; store.set("new", n); viewStudy(); };
+    $("#flg").onclick = () => { sess = buildSession(c => FLAGS.has(c.id), "מסומנות", true); if (!sess.queue.length) { sess = null; alert("עוד לא סימנת שאלות. הקישי ☆ בפינת השאלה."); } viewStudy(); };
+    $("#wk").onclick = () => { sess = buildSession(c => level(c.id) === 1, "חלשות", true); if (!sess.queue.length) { sess = null; alert("אין שאלות חלשות כרגע 👏"); } viewStudy(); };
+    $$("[data-cram]").forEach(b => b.onclick = () => { const n = +b.dataset.cram; sess = buildSession(c => c.ch === n, "פרק " + n, true); viewStudy(); });
+    return;
+  }
+  const id = sess.queue[0], c = byId(id);
+  v.innerHTML = `<div class="row" style="margin:6px 0 10px"><button class="ghost" id="stop" style="flex:0">✕ סיום</button><div class="bar"><i style="width:${100 * sess.done / Math.max(1, sess.total)}%"></i></div><span class="mute" style="flex:0;white-space:nowrap">${sess.queue.length} נותרו</span></div><div id="cardbox"></div>`;
+  $("#stop").onclick = () => { sess = null; viewStudy(); };
+  renderCard($("#cardbox"), c, "study", g => {
+    rate(id, g); record(id, g === 1 ? 0 : g === 2 ? .6 : 1); sess.queue.shift();
+    if (g === 1) sess.queue.splice(Math.min(3, sess.queue.length), 0, id);
+    else if (g === 2 && P[id].S < 1) sess.queue.splice(Math.min(8, sess.queue.length), 0, id);
+    else sess.done++;
+    viewStudy(); scrollTo(0, 0);
+  }, () => { sess.queue = sess.queue.filter(x => x !== id); viewStudy(); scrollTo(0, 0); });
+}
+
+/* ---------------- TESTS (question bank style: topics -> saved tests) ---------------- */
+let TESTS = store.get("tests", []);            // [{id,name,created,ids,i,ans:{id:0|1},mode,kind,last}]
+const saveTests = () => store.set("tests", TESTS);
+let curTest = null;                            // id of the test being taken
+const AUTO = {mcq: 3, order: 3, tf: 3, cloze: 2, scenario: 2, qa: 1};
+const inSec = (c, p) => p.startsWith("ch:") ? c.ch === +p.slice(3) : (c.sec === p || c.sec.startsWith(p + "."));
+// diagnostic: up to `per` questions from EVERY section, auto-graded types first
+function diagnosticIds(filter, per) {
+  const bySec = new Map();
+  for (const c of activeCards(filter)) { if (!bySec.has(c.sec)) bySec.set(c.sec, []); bySec.get(c.sec).push(c); }
+  const out = [];
+  for (const [, cs] of bySec) out.push(...shuffle(cs).sort((a, b) => (AUTO[b.type] || 0) - (AUTO[a.type] || 0) + (Math.random() - .5) * 1.5).slice(0, per));
+  const byCh = new Map(); for (const c of out) { if (!byCh.has(c.ch)) byCh.set(c.ch, []); byCh.get(c.ch).push(c.id); }
+  return [...byCh.keys()].sort((a, b) => a - b).flatMap(ch => shuffle(byCh.get(ch)));
+}
+function newTest(name, ids, mode, kind) {
+  const t = {id: Date.now().toString(36), name, created: today(), ids, i: 0, ans: {}, mode, kind: kind || "topic", last: today()};
+  TESTS.unshift(t); saveTests(); return t;
+}
+const testById = id => TESTS.find(t => t.id === id);
+const pct = t => { const a = Object.values(t.ans); return a.length ? Math.round(100 * a.filter(x => x).length / a.length) : 0; };
+
+// builder state
+let B = {sel: new Set(), open: new Set(), filter: "all", order: "manual", mode: "learn", max: 0};
+function tocTree() {
+  // chapters -> level-2 sections -> level-3 sections, only where cards exist
+  const nodes = [];
+  let ch = null, l2 = null;
+  for (const [l, t, p] of D.toc) {
+    if (l === 1) { const n = chNum(t); ch = n ? {key: "ch:" + n, title: t, kids: []} : null; if (ch) nodes.push(ch); l2 = null; continue; }
+    if (!ch) continue;
+    const no = (t.trim().match(/^(\d+(?:\.\d+)*)/) || [])[1]; if (!no) continue;
+    if (l === 2) { l2 = {key: no, title: t.trim(), kids: []}; ch.kids.push(l2); }
+    else if (l === 3 && l2) l2.kids.push({key: no, title: t.trim(), kids: []});
+  }
+  return nodes;
+}
+function builderCards() {
+  let cs = activeCards(c => [...B.sel].some(p => inSec(c, p)));
+  if (B.filter === "new") cs = cs.filter(c => !H[c.id]);
+  if (B.filter === "wrong") cs = cs.filter(c => H[c.id] && (!H[c.id][2] || H[c.id][0] / H[c.id][1] < .85));
+  if (B.filter === "flag") cs = cs.filter(c => FLAGS.has(c.id));
+  if (B.mode === "exam") cs = cs.filter(c => ["mcq", "order", "tf"].includes(c.type));
+  if (B.order === "random") cs = shuffle(cs);
+  if (B.max) cs = cs.slice(0, B.max);
+  return cs;
+}
+function viewBuilder() {
+  const v = $("#view"), tree = tocTree();
+  const cnt = key => activeCards(c => inSec(c, key)).length;
+  const row = (n, depth) => {
+    const k = cnt(n.key); if (!k) return "";
+    const on = B.sel.has(n.key) || (!n.key.startsWith("ch:") && (B.sel.has("ch:" + n.key.split(".")[0]) || [...B.sel].some(p => n.key.startsWith(p + "."))));
+    const hasKids = n.kids.some(x => cnt(x.key));
+    return `<div class="trow" style="padding-inline-start:${depth * 18}px"><label class="chk" style="flex:1;padding:6px 0"><input type="checkbox" data-sel="${esc(n.key)}" ${on ? "checked" : ""}><span style="font-size:${depth ? 15 : 16}px;${depth ? "" : "font-weight:600"}">${esc(n.title)}</span></label><span class="mute" style="white-space:nowrap">${k}</span>${hasKids ? `<button class="ghost" data-op="${esc(n.key)}" style="padding:4px 8px">${B.open.has(n.key) ? "▾" : "◂"}</button>` : `<span style="width:30px"></span>`}</div>` +
+      (hasKids && B.open.has(n.key) ? n.kids.map(x => row(x, depth + 1)).join("") : "");
+  };
+  const n = builderCards().length;
+  v.innerHTML = `<div class="row" style="margin:6px 0"><button class="ghost" id="bk" style="flex:0;white-space:nowrap">→ מבחנים</button><span></span></div>
+    <h1>מבחן חדש לפי נושאים</h1>
+    <div class="card" style="padding:8px 14px"><div class="row"><button class="ghost" id="all" style="flex:0;white-space:nowrap">בחרי הכל</button><button class="ghost" id="none" style="flex:0;white-space:nowrap">נקי</button><span></span></div>${tree.map(n => row(n, 0)).join("")}</div>
+    <div class="card"><b>אילו שאלות</b><div>${[["all", "כולן"], ["new", "שלא עניתי"], ["wrong", "שטעיתי"], ["flag", "⭐ מסומנות"]].map(([k, t]) => `<span class="pill ${B.filter === k ? "on" : ""}" data-f="${k}">${t}</span>`).join("")}</div>
+      <div style="height:10px"></div><b>סדר</b><div>${[["manual", "לפי המדריך"], ["random", "אקראי"]].map(([k, t]) => `<span class="pill ${B.order === k ? "on" : ""}" data-o="${k}">${t}</span>`).join("")}</div>
+      <div style="height:10px"></div><b>מצב</b><div>${[["learn", "תרגול — תשובה מיד"], ["exam", "סימולציה — תוצאה בסוף"]].map(([k, t]) => `<span class="pill ${B.mode === k ? "on" : ""}" data-m="${k}">${t}</span>`).join("")}</div>
+      <div style="height:10px"></div><b>כמות</b><div>${[[0, "כל השאלות"], [20, "20"], [50, "50"], [100, "100"]].map(([k, t]) => `<span class="pill ${B.max === k ? "on" : ""}" data-x="${k}">${t}</span>`).join("")}</div></div>
+    <button class="primary" id="go" ${n ? "" : "disabled"}>צרי מבחן · ${n} שאלות</button>`;
+  $("#bk").onclick = () => { builder = false; viewExam(); };
+  $("#all").onclick = () => { B.sel = new Set(tree.map(n => n.key)); viewBuilder(); };
+  $("#none").onclick = () => { B.sel.clear(); viewBuilder(); };
+  $$("[data-op]").forEach(b => b.onclick = () => { const k = b.dataset.op; B.open.has(k) ? B.open.delete(k) : B.open.add(k); viewBuilder(); });
+  $$("[data-sel]").forEach(i => i.onchange = () => {
+    const k = i.dataset.sel;
+    const path = (function find(ns, acc) { for (const x of ns) { const a2 = acc.concat([x]); if (x.key === k) return a2; const r = find(x.kids, a2); if (r) return r; } return null; })(tree, []) || [];
+    const ai = path.findIndex(n => n.key !== k && B.sel.has(n.key));
+    if (ai >= 0) {                        // a parent was selected: split it into its other children
+      B.sel.delete(path[ai].key);
+      for (let d = ai; d < path.length - 1; d++) for (const kid of path[d].kids) if (kid !== path[d + 1]) B.sel.add(kid.key);
+    }
+    (function drop(n) { if (!n) return; B.sel.delete(n.key); n.kids.forEach(drop); })(path[path.length - 1]);
+    if (i.checked) B.sel.add(k);
+    viewBuilder();
+  });
+  $$("[data-f]").forEach(p => p.onclick = () => { B.filter = p.dataset.f; viewBuilder(); });
+  $$("[data-o]").forEach(p => p.onclick = () => { B.order = p.dataset.o; viewBuilder(); });
+  $$("[data-m]").forEach(p => p.onclick = () => { B.mode = p.dataset.m; viewBuilder(); });
+  $$("[data-x]").forEach(p => p.onclick = () => { B.max = +p.dataset.x; viewBuilder(); });
+  $("#go").onclick = () => {
+    const cs = builderCards(); if (!cs.length) return;
+    const titles = [...B.sel].sort().map(k => k.startsWith("ch:") ? (chapters().find(t => chNum(t[1]) === +k.slice(3)) || ["", "פרק " + k.slice(3)])[1] : secTitle(k)).join(" + ").slice(0, 90);
+    const t = newTest(titles + (B.filter === "wrong" ? " · טעויות" : B.filter === "flag" ? " · מסומנות" : B.filter === "new" ? " · חדשות" : ""), cs.map(c => c.id), B.mode);
+    builder = false; curTest = t.id; viewExam();
+  };
+}
+let builder = false;
+function viewExam() {
+  const v = $("#view");
+  if (builder) return viewBuilder();
+  const t = curTest && testById(curTest);
+  if (!t) {
+    curTest = null;
+    v.innerHTML = `<h1>מבחנים</h1>
+      <button class="primary" id="nb">＋ מבחן חדש לפי נושאים</button><div style="height:8px"></div>
+      <div class="row"><button id="dg">🩺 אבחון מקיף (כל המדריך)</button><button id="fl">⭐ מהמסומנות</button></div>
+      <h2>המבחנים שלי</h2>
+      ${TESTS.length ? TESTS.map(t => { const done = t.i >= t.ids.length, a = Object.keys(t.ans).length; return `<div class="card" style="padding:14px"><div class="row"><b style="font-size:16px">${t.kind === "diag" ? "🩺 " : ""}${esc(t.name)}</b><span class="mute" style="flex:0;white-space:nowrap">${t.last}</span></div>
+        <div class="bar" style="margin:8px 0"><i style="width:${100 * t.i / t.ids.length}%"></i></div>
+        <div class="row mute" style="font-size:14px"><span>${t.i}/${t.ids.length} · ${t.mode === "exam" ? "סימולציה" : "תרגול"}</span>${a ? `<b style="flex:0;color:${pct(t) >= 90 ? "var(--ok)" : pct(t) >= 70 ? "var(--warn)" : "var(--bad)"}">${pct(t)}%</b>` : ""}</div>
+        <div class="row" style="margin-top:8px"><button class="primary" data-go="${t.id}" style="padding:10px">${done ? "תוצאות" : t.i ? "המשיכי" : "התחילי"}</button><button data-rs="${t.id}" style="padding:10px">מההתחלה</button><button data-wr="${t.id}" style="padding:10px" ${a && pct(t) < 100 ? "" : "disabled"}>רק טעויות</button><button data-del="${t.id}" class="ghost" style="flex:0;color:var(--bad)">🗑</button></div></div>`; }).join("")
+        : `<p class="mute">עוד אין מבחנים. צרי מבחן לפי פרק / סעיף — הוא יישמר כאן ותוכלי לחזור אליו.</p>`}`;
+    $("#nb").onclick = () => { builder = true; viewBuilder(); };
+    $("#dg").onclick = () => { const ids = diagnosticIds(null, 2); if (!ids.length) return; curTest = newTest("אבחון מקיף", ids, "learn", "diag").id; viewExam(); };
+    $("#fl").onclick = () => { const ids = activeCards(c => FLAGS.has(c.id)).map(c => c.id); if (!ids.length) return alert("עוד אין שאלות מסומנות — הקישי ☆ בפינת שאלה"); curTest = newTest("⭐ מסומנות", shuffle(ids), "learn").id; viewExam(); };
+    $$("[data-go]").forEach(b => b.onclick = () => { curTest = b.dataset.go; viewExam(); });
+    $$("[data-rs]").forEach(b => b.onclick = () => { const t = testById(b.dataset.rs); t.i = 0; t.ans = {}; t.last = today(); saveTests(); curTest = t.id; viewExam(); });
+    $$("[data-wr]").forEach(b => b.onclick = () => { const t = testById(b.dataset.wr); const ids = t.ids.filter(id => t.ans[id] === 0); curTest = newTest(t.name + " · טעויות", ids, t.mode).id; viewExam(); });
+    $$("[data-del]").forEach(b => b.onclick = () => { if (confirm("למחוק את המבחן?")) { TESTS = TESTS.filter(x => x.id !== b.dataset.del); saveTests(); viewExam(); } });
+    return;
+  }
+  if (t.i >= t.ids.length) {
+    const s = pct(t), ids = new Set(t.ids), wrong = t.ids.filter(id => t.ans[id] === 0).map(byId).filter(Boolean);
+    v.innerHTML = `<div class="row" style="margin:6px 0"><button class="ghost" id="bk" style="flex:0;white-space:nowrap">→ מבחנים</button><span></span></div>
+      <h1>${esc(t.name)}</h1><div class="card center"><div class="big">${s >= 90 ? "🏆" : s >= 70 ? "👍" : "💪"}</div><b style="font-size:30px">${s}%</b><div class="mute">${Object.values(t.ans).filter(x => x).length} מתוך ${Object.keys(t.ans).length}</div></div>
+      <h2>מפת ידע</h2>${mapHTML(c => ids.has(c.id), true)}
+      ${wrong.length ? `<h2>טעויות (${wrong.length})</h2>` + wrong.map(c => `<div class="card"><div class="meta"><button class="ghost" data-open="${c.page}" data-src="${esc(c.id)}" style="padding:2px 4px;font-size:13px">📖 סעיף ${esc(c.sec)} · עמ' ${c.page}</button></div><div class="q" style="font-size:16px">${esc(c.q)}</div><div class="ans" style="white-space:pre-line">${esc(c.a || c.steps.map((s, i) => (i + 1) + ". " + s).join("\n"))}</div><div class="src">📖 ${esc(c.src)}</div></div>`).join("") : ""}
+      <div class="row"><button id="rs">מההתחלה</button>${wrong.length ? `<button class="primary" id="wr">מבחן רק מהטעויות</button>` : ""}</div>`;
+    $("#bk").onclick = () => { curTest = null; viewExam(); };
+    $("#rs").onclick = () => { t.i = 0; t.ans = {}; saveTests(); viewExam(); };
+    if ($("#wr")) $("#wr").onclick = () => { curTest = newTest(t.name + " · טעויות", wrong.map(c => c.id), t.mode).id; viewExam(); };
+    $$("[data-open]").forEach(b => b.onclick = () => openPage(+b.dataset.open, null, "exam", byId(b.dataset.src).src));
+    bindMap(v);
+    return;
+  }
+  const c = byId(t.ids[t.i]);
+  if (!c || BAD.has(c.id)) { t.i++; saveTests(); return viewExam(); }
+  v.innerHTML = `<div class="row" style="margin:6px 0 10px"><button class="ghost" id="stop" style="flex:0;white-space:nowrap">⏸ שמירה</button><div class="bar"><i style="width:${100 * t.i / t.ids.length}%"></i></div><span class="mute" style="flex:0;white-space:nowrap">${t.i + 1}/${t.ids.length}</span></div>
+    <div class="mute" style="margin-bottom:6px;font-size:13px">${esc(t.name)} · ${esc(secTitle(sec2(c.sec)))}</div><div id="cardbox"></div>`;
+  $("#stop").onclick = () => { curTest = null; viewExam(); };
+  const next = ok => {
+    record(c.id, ok ? 1 : 0); t.ans[c.id] = ok ? 1 : 0; t.i++; t.last = today();
+    if (!ok && P[c.id]) { P[c.id].due = Date.now(); saveP(); }
+    saveTests(); viewExam(); scrollTo(0, 0);
+  };
+  if (t.mode === "exam") renderSilent($("#cardbox"), c, next);
+  else renderCard($("#cardbox"), c, "exam", next, () => { t.i++; saveTests(); viewExam(); scrollTo(0, 0); });
+}
+// simulation mode: answer is recorded, no feedback until the end
+function renderSilent(el, c, done) {
+  if (c.type === "order") {
+    el.innerHTML = `<div class="card"><div class="q">${esc(c.q)}</div><div class="picked" id="picked"></div>${shuffle(c.steps.map((_, i) => i)).map(i => `<button class="step" data-i="${i}">${esc(c.steps[i])}</button>`).join("")}</div>`;
+    let pos = 0, bad = 0;
+    $$(".step", el).forEach(b => b.onclick = () => { const i = +b.dataset.i; if (i !== pos) bad++; $("#picked", el).insertAdjacentHTML("beforeend", `<div>${pos + 1}. ${esc(c.steps[i])}</div>`); b.classList.add("used"); pos++; if (pos === c.steps.length) setTimeout(() => done(bad === 0), 250); });
+    return;
+  }
+  const opts = c.type === "tf" ? ["נכון", "לא נכון"] : c.opts, ok = c.type === "tf" ? (c.ok ? 0 : 1) : c.ok;
+  el.innerHTML = `<div class="card"><div class="q">${esc(c.q)}</div>${(c.type === "tf" ? [0, 1] : shuffle(opts.map((_, i) => i))).map(i => `<button class="opt" data-i="${i}">${esc(opts[i])}</button>`).join("")}</div>`;
+  $$(".opt", el).forEach(b => b.onclick = () => { b.style.outline = "2px solid var(--acc)"; setTimeout(() => done(+b.dataset.i === ok), 200); });
+}
+
+/* ---------------- ASK CLAUDE (online, grounded in the manual) ---------------- */
+const API_MODEL = "claude-opus-5-5";
+const apiKey = () => store.get("apikey", "") || D.apiKey || "";
+async function claude(body) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {"content-type": "application/json", "x-api-key": apiKey(), "anthropic-version": "2026-10-21",
+      "anthropic-beta": "server-side-fallback-2026-07-01", "anthropic-dangerous-direct-browser-access": "true"},
+    body: JSON.stringify(Object.assign({model: API_MODEL, fallbacks: "default"}, body))
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error((j.error && j.error.message) || ("HTTP " + r.status)); e.status = r.status; throw e; }
+  if (j.stop_reason === "refusal") throw new Error("הבקשה נדחתה");
+  const txt = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  return JSON.parse(txt);
+}
+const ASK_RULES = `You answer questions from an Israeli airline flight attendant about the airline's Cabin Safety Manual (CSM, Hebrew).
+Rules:
+- Use ONLY the numbered manual excerpts given. Never use outside knowledge, never guess, never fill gaps.
+- If the excerpts do not contain the answer, set found=false and say so; propose up to 3 other Hebrew search queries (manual terminology) in more_queries.
+- Write the answer in Hebrew, short and practical, in the manual's own terms (אצד"א, כלכל, מילוט, ...). If the procedure has ordered steps, keep the order.
+- Back every fact with quotes: copy the exact words from the excerpt (verbatim, no edits, 3-40 words each) and give the excerpt number.
+- If the answer depends on aircraft type (Embraer 195 / A320 / A321) or role, say which.`;
+async function askManual(q, onStep) {
+  onStep("מתרגם את השאלה למונחי המדריך…");
+  const plan = await claude({max_tokens: 2000, output_config: {effort: "low", format: {type: "json_schema", schema: {type: "object", additionalProperties: false, required: ["queries"], properties: {queries: {type: "array", items: {type: "string"}}}}}},
+    system: "Turn the user's question (often Russian) into 3-5 short Hebrew search queries for a Hebrew airline Cabin Safety Manual. Use the manual's terminology (e.g. אצד\"א, כלכל, מילוט, אובדן דיחוס, נחיתת חירום, מגלשה, פתח חירום, ציוד חירום, בד\"ח). Keep aircraft names in English (A320, A321, Embraer 195).",
+    messages: [{role: "user", content: q}]});
+  let queries = (plan.queries || []).slice(0, 5);
+  const gather = qs => {
+    const pick = new Map();
+    for (const s of qs.concat([q])) { const {res} = search(s); res.slice(0, 6).forEach((r, k) => { const sc = 1 / (k + 1); pick.set(r.ci, (pick.get(r.ci) || 0) + sc); }); }
+    const top = [...pick].sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
+    const withNext = new Set(); top.forEach(ci => { withNext.add(ci); if (D.chunks[ci + 1] && D.chunks[ci + 1].s === D.chunks[ci].s) withNext.add(ci + 1); });
+    return [...withNext].sort((a, b) => a - b).slice(0, 20);
+  };
+  let cis = gather(queries), out = null;
+  for (let round = 0; round < 2; round++) {
+    onStep(round ? "מחפש שוב במדריך…" : `נמצאו ${cis.length} קטעים · Claude קורא…`);
+    const ex = cis.map((ci, n) => `[#${n + 1} | עמ' ${D.chunks[ci].p} | ${D.chunks[ci].s}]\n${D.chunks[ci].t}`).join("\n\n");
+    out = await claude({max_tokens: 6000, output_config: {effort: "medium", format: {type: "json_schema", schema: {type: "object", additionalProperties: false,
+      required: ["found", "answer", "quotes", "more_queries"], properties: {
+        found: {type: "boolean"}, answer: {type: "string"},
+        quotes: {type: "array", items: {type: "object", additionalProperties: false, required: ["excerpt", "text"], properties: {excerpt: {type: "integer"}, text: {type: "string"}}}},
+        more_queries: {type: "array", items: {type: "string"}}}}}},
+      system: ASK_RULES, messages: [{role: "user", content: `קטעים מהמדריך:\n\n${ex}\n\n---\nשאלה: ${q}`}]});
+    out.cis = cis;
+    if (out.found || !out.more_queries || !out.more_queries.length || round) break;
+    queries = out.more_queries; cis = gather(queries.concat(plan.queries || []));
+  }
+  // verify every quote word-for-word against the manual
+  const flat = s => tokenize(s).join(" ");
+  out.quotes = (out.quotes || []).map(qt => {
+    const ci = out.cis[qt.excerpt - 1], ch = D.chunks[ci];
+    const pageTxt = ch ? flat(D.pages[ch.p - 1].lines.join(" ") + " " + (D.pages[ch.p] ? D.pages[ch.p].lines.join(" ") : "")) : "";
+    return Object.assign(qt, {ci, page: ch ? ch.p : null, sec: ch ? ch.s : "", ok: !!ch && (flat(ch.t).includes(flat(qt.text)) || pageTxt.includes(flat(qt.text)))});
+  });
+  return out;
+}
+let lastAsk = null;
+function renderAsk(box, q) {
+  if (!apiKey()) { box.innerHTML = `<div class="card">כדי לשאול את Claude צריך להכניס מפתח API בלשונית ״התקדמות״ ← הגדרות.</div>`; return; }
+  if (!navigator.onLine) { box.innerHTML = `<div class="card">אין אינטרנט. החיפוש הרגיל עובד גם בלי רשת.</div>`; return; }
+  box.innerHTML = `<div class="card center"><div class="big">🤖</div><div id="st" class="mute">…</div></div>`;
+  askManual(q, s => { const e = $("#st", box); if (e) e.textContent = s; }).then(o => {
+    lastAsk = {q, o}; renderAskResult(box, o);
+  }).catch(e => {
+    box.innerHTML = `<div class="card" style="color:var(--bad)">${e.status === 401 ? "מפתח API לא תקין" : e.status === 429 ? "יותר מדי בקשות — נסי שוב בעוד דקה" : e.status === 400 && /credit/i.test(e.message) ? "נגמר הקרדיט בחשבון ה-API" : "שגיאה: " + esc(e.message)}</div>`;
+  });
+}
+function renderAskResult(box, o) {
+    const bad = o.quotes.filter(x => !x.ok).length;
+    box.innerHTML = `<div class="card"><div class="meta"><span class="tag">🤖 Claude · לפי המדריך בלבד</span></div>
+      ${o.found ? "" : `<div style="color:var(--bad);font-weight:600;margin-bottom:6px">לא נמצאה תשובה בקטעים מהמדריך</div>`}
+      <div style="white-space:pre-line;unicode-bidi:plaintext;font-size:17px">${esc(o.answer)}</div>
+      ${o.quotes.length ? `<h2 style="font-size:15px">ציטוטים מהמדריך ${bad ? `<span style="color:var(--bad)">(${bad} לא אומתו)</span>` : `<span style="color:var(--ok)">✓ כולם אומתו מילה במילה</span>`}</h2>` : ""}
+      ${o.quotes.map(x => `<div class="src" style="${x.ok ? "" : "border-right-color:var(--bad)"}">${x.ok ? "✓" : "⚠ לא נמצא מילה במילה —"} ״${esc(x.text)}״\n<span class="mute">סעיף ${esc((x.sec || "").slice(0, 50))} · עמ' ${x.page}</span></div>${x.page ? `<button class="ghost" data-open="${x.page}" data-q="${esc(x.text)}">פתח בעמוד ←</button>` : ""}`).join("")}</div>`;
+    $$("[data-open]", box).forEach(b => b.onclick = () => openPage(+b.dataset.open, null, "search", b.dataset.q));
+}
+
+/* ---------------- SCENARIOS (online: Claude builds a situation from the manual, answers are verified quotes) ---------------- */
+let SCEN = store.get("scen", []);   // [{id,created,combo,title,situation,ac,steps:[{q,a,quotes}],gaps,i,rev:{},sc:{},mine:{},chk:{}}]
+const saveScen = () => { SCEN = SCEN.filter(x => !x.pre).slice(0, 60).concat(SCEN.filter(x => x.pre)); store.set("scen", SCEN); };
+// ready-made scenarios ship inside data.enc (D.scen); her progress on them lives in SCEN with pre:true
+const preScen = () => (D.scen || []).filter(x => S.ac.includes(x.ac));
+function scenGet(id) {
+  let x = SCEN.find(y => y.id === id);
+  if (!x) { const p = (D.scen || []).find(y => y.id === id); if (p) { x = Object.assign(JSON.parse(JSON.stringify(p)), {pre: true, created: today(), i: 0, rev: {}, sc: {}, mine: {}, chk: {}}); SCEN.push(x); saveScen(); } }
+  return x;
+}
+let curScen = null, scenBusy = null, scenKind = "mix", scenTopic = "all";
+const apiErr = e => e.status === 401 ? "מפתח API לא תקין" : e.status === 429 ? "יותר מדי בקשות — נסי שוב בעוד דקה" : (e.status === 400 && /credit/i.test(e.message || "")) ? "נגמר הקרדיט בחשבון ה-API" : !navigator.onLine ? "אין אינטרנט" : "שגיאה: " + (e.message || e);
+const AC_CH = {5: "A321", 6: "E195", 7: "A320"};
+const chunkCh = ch => parseInt(ch.s) || 0;
+const chunkSec2 = ch => sec2((ch.s.trim().match(/^\d+(?:\.\d+)*/) || [""])[0]);
+const okChunk = ch => { const n = chunkCh(ch); return ch.p >= 45 && n >= 1 && n <= 7 && (!AC_CH[n] || S.ac.includes(AC_CH[n])) && (!S.chs || S.chs.includes(n)); };
+const SC_TOPICS = [["all", "הכל"], ["fire", "🔥 אש, עשן, ליתיום"], ["2", "חירום"], ["3", "ציוד חירום"], ["4", "עזרה ראשונה"], ["1", "שגרה"], ["ac", "המטוס שלי"]];
+const ACN = {E195: "Embraer 195", A320: "Airbus A320", A321: "Airbus A321 NEO LR"};
+
+function pickSeeds(combo, topic) {
+  // weak sections x3, sections never checked x2 — scenarios go where she is weakest
+  const ws = new Map();
+  for (const c of activeCards()) { const k = sec2(c.sec), lv = level(c.id), o = ws.get(k) || [0, 0]; if (lv === 1) o[0]++; if (lv === 0) o[1]++; ws.set(k, o); }
+  const weight = ci => { const o = ws.get(chunkSec2(D.chunks[ci])); return 1 + (o && o[0] ? 2 : 0) + (o && o[1] ? 1 : 0); };
+  const all = D.chunks.map((ch, ci) => ci).filter(ci => okChunk(D.chunks[ci]) && D.chunks[ci].t.length > 120);
+  const FIRE = /^(2\.4|3\.1|1\.3\.3|2\.6\.7)(\.|\s|$)/;
+  const inTopic = ci => { const n = chunkCh(D.chunks[ci]); return topic === "all" || (topic === "fire" ? FIRE.test(D.chunks[ci].s.trim()) || /ליתיו|עשן|שריפ/.test(D.chunks[ci].t) : topic === "ac" ? n >= 5 : n === +topic); };
+  const pick = pool => { if (!pool.length) return null; const w = pool.map(weight), tot = w.reduce((a, b) => a + b, 0); let r = Math.random() * tot; for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; } return pool[pool.length - 1]; };
+  const first = pick(all.filter(inTopic)); if (first == null) return [];
+  const seeds = [first];
+  if (combo) {
+    const n = Math.random() < .4 ? 3 : 2;
+    while (seeds.length < n) {
+      const used = new Set(seeds.map(ci => chunkCh(D.chunks[ci]))), usedS = new Set(seeds.map(ci => chunkSec2(D.chunks[ci])));
+      const nx = pick(all.filter(ci => !usedS.has(chunkSec2(D.chunks[ci])) && (!used.has(chunkCh(D.chunks[ci])) || used.size >= 3)));
+      if (nx == null) break; seeds.push(nx);
+    }
+  }
+  return seeds;
+}
+const seedGroup = ci => { const s = chunkSec2(D.chunks[ci]), out = [ci]; for (let k = 1; k <= 2; k++) if (D.chunks[ci + k] && chunkSec2(D.chunks[ci + k]) === s) out.push(ci + k); return out; };
+const exText = (cis) => cis.map((ci, n) => `[#${n + 1} | עמ' ${D.chunks[ci].p} | ${D.chunks[ci].s}]\n${D.chunks[ci].t}`).join("\n\n");
+
+const SCEN_RULES = `You create realistic training scenarios for an Israeli airline flight attendant, based ONLY on the given excerpts of the company's Cabin Safety Manual (Hebrew).
+- Write in natural Hebrew, addressing her in second person feminine (את...). 4-7 sentences, concrete: phase of flight, aircraft, where she is, what she sees/hears/smells, who is involved, what passengers do. Do NOT reveal what she should do.
+- The situation must call for the procedures in the excerpts; everything she is expected to do must be in the manual. Do not build the story on knowledge the excerpts do not support.
+- Combined scenario: chain the events of the different excerpt groups naturally in ONE flight (one causes another, or they happen together) so she must also prioritise.
+- title: 2-6 Hebrew words.
+- needs: 3-6 short Hebrew search queries in the manual's terminology for every procedure, command, announcement, equipment item, report or rule she would need in this situation — including what is not in the excerpts (e.g. reporting to the captain/purser, PA announcements, the equipment involved, after landing).`;
+const STEP_RULES = `You are the examiner. Given a training scenario and numbered excerpts from the airline's Cabin Safety Manual (Hebrew), write 3-6 questions that walk through the scenario in time order (first actions, who to inform and how, equipment, commands/announcements, follow-up, after landing / reporting).
+- Every question must be fully answerable from the excerpts. Answer ONLY from them — no outside knowledge, no guessing. Short and practical Hebrew, the manual's own terms, keep the order of steps.
+- Back every fact with quotes copied EXACTLY from the excerpts (verbatim, 3-40 words each) and the excerpt number.
+- Never ask about chapter/section/page numbers.
+- If the scenario contains something the excerpts do not cover, do not ask about it and describe it shortly in gaps (Hebrew); otherwise gaps = "".`;
+const CHECK_RULES = `You check a flight attendant's answer in a training scenario against the correct answer from the airline's manual. She may answer in Russian or Hebrew, briefly, in her own words. Be lenient about wording, strict about facts: missing critical steps, wrong order of critical steps, wrong numbers, wrong person/equipment are errors. Judge ONLY by the given correct answer and quotes. Write missing/mistakes/comment in Hebrew, short.`;
+
+async function makeScenario(combo, topic, onStep) {
+  const seeds = pickSeeds(combo, topic);
+  if (!seeds.length) throw new Error("אין חומר לנושא הזה לפי ההגדרות (סוגי מטוסים / פרקים)");
+  const acCh = seeds.map(ci => AC_CH[chunkCh(D.chunks[ci])]).find(Boolean);
+  const ac = acCh || S.ac[Math.random() * S.ac.length | 0];
+  const groups = seeds.map(seedGroup);
+  onStep("Claude בונה תרחיש מהמדריך…");
+  const plan = await claude({max_tokens: 3000, output_config: {effort: "medium", format: {type: "json_schema", schema: {type: "object", additionalProperties: false, required: ["title", "situation", "needs"], properties: {title: {type: "string"}, situation: {type: "string"}, needs: {type: "array", items: {type: "string"}}}}}},
+    system: SCEN_RULES,
+    messages: [{role: "user", content: `${combo ? "תרחיש משולב — שלבי את האירועים מכל הקבוצות" : "תרחיש של אירוע אחד"}\nמטוס: ${ACN[ac]}\n\n` + groups.map((g, k) => `=== קבוצה ${k + 1} ===\n` + g.map(ci => `[עמ' ${D.chunks[ci].p} | ${D.chunks[ci].s}]\n${D.chunks[ci].t}`).join("\n\n")).join("\n\n")}]});
+  onStep("מחפש במדריך את כל הנהלים הרלוונטיים…");
+  const pick = new Map(); groups.flat().forEach(ci => pick.set(ci, 99));
+  for (const s of (plan.needs || []).slice(0, 6)) { const {res} = search(s); res.filter(r => okChunk(D.chunks[r.ci])).slice(0, 5).forEach((r, k) => pick.set(r.ci, (pick.get(r.ci) || 0) + 1 / (k + 1))); }
+  const cis = [...pick].sort((a, b) => b[1] - a[1]).slice(0, 24).map(x => x[0]).sort((a, b) => a - b);
+  onStep(`Claude כותב שאלות ותשובות מ-${cis.length} קטעים…`);
+  const out = await claude({max_tokens: 8000, output_config: {effort: "medium", format: {type: "json_schema", schema: {type: "object", additionalProperties: false, required: ["steps", "gaps"], properties: {
+      steps: {type: "array", items: {type: "object", additionalProperties: false, required: ["q", "answer", "quotes"], properties: {q: {type: "string"}, answer: {type: "string"},
+        quotes: {type: "array", items: {type: "object", additionalProperties: false, required: ["excerpt", "text"], properties: {excerpt: {type: "integer"}, text: {type: "string"}}}}}}},
+      gaps: {type: "string"}}}}},
+    system: STEP_RULES, messages: [{role: "user", content: `קטעים מהמדריך:\n\n${exText(cis)}\n\n---\nמטוס: ${ACN[ac]}\nתרחיש: ${plan.situation}`}]});
+  const flat = s => tokenize(s).join(" ");
+  const steps = (out.steps || []).filter(s => s.q && s.answer).map(s => ({q: s.q, a: s.answer, quotes: (s.quotes || []).map(qt => {
+    const ci = cis[qt.excerpt - 1], ch = D.chunks[ci];
+    const pageTxt = ch ? flat(D.pages[ch.p - 1].lines.join(" ") + " " + (D.pages[ch.p] ? D.pages[ch.p].lines.join(" ") : "")) : "";
+    return {text: qt.text, page: ch ? ch.p : null, sec: ch ? ch.s : "", s2: ch ? chunkSec2(ch) : "", ok: !!ch && (flat(ch.t).includes(flat(qt.text)) || pageTxt.includes(flat(qt.text)))};
+  })}));
+  if (!steps.length) throw new Error("Claude לא הצליח לבנות שאלות — נסי שוב");
+  const sc = {id: Date.now().toString(36), created: today(), combo, title: plan.title, situation: plan.situation, ac, steps, gaps: out.gaps || "", i: 0, rev: {}, sc: {}, mine: {}, chk: {}};
+  SCEN.unshift(sc); saveScen();
+  return sc;
+}
+async function checkMine(sc, j) {
+  const st = sc.steps[j];
+  return claude({max_tokens: 1500, output_config: {effort: "low", format: {type: "json_schema", schema: {type: "object", additionalProperties: false, required: ["verdict", "missing", "mistakes", "comment"], properties: {
+      verdict: {type: "string", enum: ["full", "partial", "wrong"]}, missing: {type: "array", items: {type: "string"}}, mistakes: {type: "array", items: {type: "string"}}, comment: {type: "string"}}}}},
+    system: CHECK_RULES,
+    messages: [{role: "user", content: `תרחיש: ${sc.situation}\n\nשאלה: ${st.q}\n\nהתשובה הנכונה לפי המדריך:\n${st.a}\n\nציטוטים מהמדריך:\n${st.quotes.map(x => "״" + x.text + "״").join("\n")}\n\n---\nהתשובה של הדיילת:\n${sc.mine[j]}`}]});
+}
+const scenScore = sc => { const v = Object.values(sc.sc); return v.length ? Math.round(100 * v.reduce((a, b) => a + b, 0) / v.length) : null; };
+const VERD = {full: ["✓ תשובה מלאה", "var(--ok)"], partial: ["◐ חלקית", "var(--warn)"], wrong: ["✗ לא נכון", "var(--bad)"]};
+
+function viewScen() {
+  const v = $("#view");
+  if (scenBusy) { v.innerHTML = `<h1>תרחישים</h1><div class="card center"><div class="big">🎭</div><div id="st" class="mute">${esc(scenBusy)}</div><div class="mute" style="margin-top:8px;font-size:13px">בערך חצי דקה</div></div>`; return; }
+  const sc = curScen && scenGet(curScen);
+  if (!sc) {
+    curScen = null;
+    const pre = preScen(), own = SCEN.filter(x => !x.pre);
+    const preSt = x => SCEN.find(y => y.id === x.id), preDone = pre.filter(x => { const st = preSt(x); return st && st.i >= st.steps.length; }).length;
+    const preNext = pre.map(x => preSt(x) || Object.assign({i: 0}, x)).find(x => x.i > 0 && x.i < x.steps.length) || pre.find(x => !preSt(x));
+    v.innerHTML = `<h1>תרחישים</h1>
+      <p class="mute">Claude ממציא מצב אמיתי בטיסה מתוך המדריך — לפעמים כמה אירועים יחד. את עונה צעד אחרי צעד (בעברית או ברוסית), ואז רואה את התשובה לפי המדריך עם ציטוטים שנבדקו מילה במילה ומספר עמוד. תרחישים נבחרים קודם מהנושאים החלשים שלך.</p>
+      <div class="card"><b>סוג</b><div>${[["mix", "🎲 מעורב"], ["combo", "🔗 משולב (2-3 אירועים)"], ["single", "אירוע אחד"]].map(([k, t]) => `<span class="pill ${scenKind === k ? "on" : ""}" data-k="${k}">${t}</span>`).join("")}</div>
+        <div style="height:10px"></div><b>נושא</b><div>${SC_TOPICS.map(([k, t]) => `<span class="pill ${scenTopic === k ? "on" : ""}" data-tp="${k}">${t}</span>`).join("")}</div>
+        <div class="mute" style="margin-top:8px;font-size:13px">מטוסים: ${S.ac.map(a => ACN[a]).join(" · ")} (משנים ב״התקדמות״)</div></div>
+      <button id="gen" style="width:100%">🎭 Claude ימציא תרחיש חדש (אינטרנט)</button>
+      ${pre.length ? `<h2>תרחישים מוכנים · ${pre.length}</h2><div class="mute" style="margin-bottom:8px">עובדים גם בלי אינטרנט. ${preDone} הושלמו.</div>
+        ${preNext ? `<button class="primary" data-op="${preNext.id}">▶ התרחיש הבא${preNext.i ? " (המשך)" : ""}: ${esc(preNext.title)}</button><div style="height:8px"></div>` : ""}
+        <div class="card" style="padding:4px 14px">${pre.map(x => { const st = preSt(x), sc2 = st && scenScore(st), dn = st && st.i >= st.steps.length;
+          return `<div class="trow" style="padding:9px 0;cursor:pointer" data-op="${x.id}"><span style="flex:1;font-size:15px">${x.combo ? "🔗 " : ""}${esc(x.title)} <span class="mute" style="font-size:12px">✈️ ${x.ac}</span></span>${dn ? `<b style="color:${sc2 >= 85 ? "var(--ok)" : sc2 >= 60 ? "var(--warn)" : "var(--bad)"}">${sc2}%</b>` : st && st.i ? `<span class="mute">${st.i}/${st.steps.length}</span>` : `<span class="mute">›</span>`}</div>`; }).join("")}</div>` : ""}
+      ${own.length ? `<h2>תרחישים שיצרתי</h2>` + own.map(x => { const s = scenScore(x), done = x.i >= x.steps.length; return `<div class="card" style="padding:14px"><div class="row"><b style="font-size:16px">${x.combo ? "🔗 " : ""}${esc(x.title)}</b><span class="mute" style="flex:0;white-space:nowrap">${x.created}</span></div>
+        <div class="row mute" style="font-size:14px;margin-top:4px"><span>✈️ ${x.ac} · ${Math.min(x.i, x.steps.length)}/${x.steps.length}</span>${s != null ? `<b style="flex:0;color:${s >= 85 ? "var(--ok)" : s >= 60 ? "var(--warn)" : "var(--bad)"}">${s}%</b>` : ""}</div>
+        <div class="row" style="margin-top:8px"><button class="primary" data-op="${x.id}" style="padding:10px">${done ? "צפי" : x.i ? "המשיכי" : "התחילי"}</button><button data-rs="${x.id}" style="padding:10px">שוב מההתחלה</button><button data-del="${x.id}" class="ghost" style="flex:0;color:var(--bad)">🗑</button></div></div>`; }).join("") : ""}`;
+    $$("[data-k]").forEach(p => p.onclick = () => { scenKind = p.dataset.k; viewScen(); });
+    $$("[data-tp]").forEach(p => p.onclick = () => { scenTopic = p.dataset.tp; viewScen(); });
+    $$("[data-op]").forEach(b => b.onclick = () => { curScen = b.dataset.op; viewScen(); scrollTo(0, 0); });
+    $$("[data-rs]").forEach(b => b.onclick = () => { const x = scenGet(b.dataset.rs); Object.assign(x, {i: 0, rev: {}, sc: {}, mine: {}, chk: {}}); saveScen(); curScen = x.id; viewScen(); scrollTo(0, 0); });
+    $$("[data-del]").forEach(b => b.onclick = () => { if (confirm("למחוק את התרחיש?")) { SCEN = SCEN.filter(y => y.id !== b.dataset.del); saveScen(); viewScen(); } });
+    $("#gen").onclick = () => {
+      if (!apiKey()) return alert("צריך מפתח API (התקדמות ← הגדרות)");
+      if (!navigator.onLine) return alert("צריך אינטרנט כדי ליצור תרחיש חדש. תרחישים שכבר נוצרו עובדים גם בלי רשת.");
+      const combo = scenKind === "combo" || (scenKind === "mix" && Math.random() < .5);
+      scenBusy = "מתחיל…"; viewScen();
+      makeScenario(combo, scenTopic, s => { scenBusy = s; const e = $("#st"); if (e && tab === "scen") e.textContent = s; })
+        .then(x => { scenBusy = null; curScen = x.id; if (tab === "scen") { viewScen(); scrollTo(0, 0); } })
+        .catch(e => { scenBusy = null; if (tab === "scen") { viewScen(); alert(apiErr(e)); } });
+    };
+    return;
+  }
+  const stepHTML = (st, j) => {
+    let h = `<div class="card" id="stp${j}"><div class="meta"><span class="tag">שלב ${j + 1} מתוך ${sc.steps.length}</span></div><div class="q" style="font-size:18px">${esc(st.q)}</div>`;
+    if (!sc.rev[j]) {
+      h += `<textarea id="mine" rows="3" placeholder="מה את עושה? (עברית או רוסית — לא חובה)">${esc(sc.mine[j] || "")}</textarea>
+        <div class="row" style="margin-top:8px"><button class="primary" id="chk">🤖 בדקי אותי</button><button id="rev">הצג תשובה</button></div>`;
+    } else {
+      if (sc.mine[j]) h += `<div class="mute" style="margin-top:4px">התשובה שלך:</div><div style="white-space:pre-line;unicode-bidi:plaintext">${esc(sc.mine[j])}</div>`;
+      const c = sc.chk[j];
+      if (c) h += `<div class="ans ${c.verdict === "wrong" ? "badans" : ""}" style="${c.verdict === "partial" ? "background:#fff3d6" : ""}"><b style="color:${VERD[c.verdict][1]}">${VERD[c.verdict][0]}</b>${c.mistakes.length ? `<div><b>טעויות:</b> ${c.mistakes.map(esc).join(" · ")}</div>` : ""}${c.missing.length ? `<div><b>חסר:</b> ${c.missing.map(esc).join(" · ")}</div>` : ""}${c.comment ? `<div class="mute">${esc(c.comment)}</div>` : ""}</div>`;
+      const bad = st.quotes.filter(x => !x.ok).length;
+      h += `<div class="ans" style="background:var(--acc2)"><b>לפי המדריך:</b><div style="white-space:pre-line">${esc(st.a)}</div></div>
+        <div class="mute" style="margin-top:8px">${st.quotes.length ? (bad ? `<span style="color:var(--bad)">${bad} ציטוטים לא אומתו — בדקי בעמוד</span>` : `<span style="color:var(--ok)">✓ כל הציטוטים אומתו מילה במילה</span>`) : `<span style="color:var(--bad)">אין ציטוט — בדקי במדריך</span>`}</div>
+        ${st.quotes.map(x => `<div class="src" style="${x.ok ? "" : "border-right-color:var(--bad)"}">${x.ok ? "✓" : "⚠"} ״${esc(x.text)}״\n<span class="mute">${esc((x.sec || "").slice(0, 60))} · עמ' ${x.page}</span></div>${x.page ? `<button class="ghost" data-open="${x.page}" data-q="${esc(x.text)}">פתחי בעמוד ←</button>` : ""}`).join("")}`;
+      if (sc.sc[j] == null) h += `<div class="rate three"><button class="r1" data-g="0">לא ידעתי</button><button class="r2" data-g="0.5">חלקית</button><button class="r3" data-g="1">ידעתי</button></div>`;
+    }
+    return h + `</div>`;
+  };
+  const done = sc.i >= sc.steps.length, s = scenScore(sc);
+  const secs = [...new Set(sc.steps.flatMap(st => st.quotes.map(x => x.s2)).filter(Boolean))];
+  v.innerHTML = `<div class="row" style="margin:6px 0"><button class="ghost" id="bk" style="flex:0;white-space:nowrap">→ תרחישים</button><span></span></div>
+    <div class="card" style="background:#fffaf0"><div class="meta"><span class="tag">${sc.combo ? "🔗 תרחיש משולב" : "🎭 תרחיש"}</span><span>✈️ ${ACN[sc.ac] || sc.ac}</span></div><h1 style="margin:2px 0 8px">${esc(sc.title)}</h1><div style="white-space:pre-line;unicode-bidi:plaintext;font-size:17px">${esc(sc.situation)}</div></div>
+    ${sc.steps.slice(0, Math.min(sc.i + 1, sc.steps.length)).map(stepHTML).join("")}
+    ${done ? `<div class="card center"><div class="big">${s >= 85 ? "🏆" : s >= 60 ? "👍" : "💪"}</div><b style="font-size:26px">${s}%</b>
+      ${sc.gaps ? `<div class="mute" style="margin-top:8px;text-align:right">לא מופיע במדריך: ${esc(sc.gaps)}</div>` : ""}
+      ${secs.length ? `<div class="mute" style="margin-top:10px;text-align:right">נושאים בתרחיש: ${secs.map(x => esc(secTitle(x))).join(" · ")}</div><div style="height:8px"></div><button class="primary" id="drill">📚 תרגלי את הנושאים האלה</button>` : ""}
+      <div style="height:8px"></div><button id="again">🎭 תרחיש חדש</button></div>` : ""}`;
+  $("#bk").onclick = () => { curScen = null; viewScen(); scrollTo(0, 0); };
+  $$("[data-open]", v).forEach(b => b.onclick = () => openPage(+b.dataset.open, null, "scen", b.dataset.q));
+  const j = sc.i;
+  if ($("#mine")) {
+    $("#mine").oninput = e => { sc.mine[j] = e.target.value; saveScen(); };
+    $("#rev").onclick = () => { sc.rev[j] = true; saveScen(); viewScen(); $("#stp" + j).scrollIntoView({block: "start"}); };
+    $("#chk").onclick = () => {
+      if (!(sc.mine[j] || "").trim()) return alert("כתבי קודם מה היית עושה — או הקישי ״הצג תשובה״");
+      if (!navigator.onLine) { sc.rev[j] = true; saveScen(); return viewScen(); }
+      $("#chk").disabled = true; $("#chk").textContent = "בודק…";
+      checkMine(sc, j).then(c => { sc.chk[j] = c; sc.rev[j] = true; saveScen(); }).catch(e => { alert(apiErr(e)); sc.rev[j] = true; saveScen(); })
+        .finally(() => { if (tab === "scen" && curScen === sc.id) { viewScen(); const e = $("#stp" + j); if (e) e.scrollIntoView({block: "start"}); } });
+    };
+  }
+  $$("[data-g]", v).forEach(b => b.onclick = () => { sc.sc[j] = +b.dataset.g; sc.i++; saveScen(); viewScen(); const e = $("#stp" + sc.i) || $("#again"); if (e) e.scrollIntoView({behavior: "smooth", block: "start"}); });
+  if ($("#drill")) $("#drill").onclick = () => { const set = new Set(secs); sess = buildSession(c => set.has(sec2(c.sec)), "תרחיש", true); if (!sess.queue.length) { sess = null; return alert("עוד אין כרטיסים לנושאים האלה"); } setTab("study"); };
+  if ($("#again")) $("#again").onclick = () => { curScen = null; viewScen(); scrollTo(0, 0); };
+}
+
+/* ---------------- KNOWLEDGE MAP ---------------- */
+let mapOpen = new Set();
+function lvlStats(cs) {
+  const n = [0, 0, 0, 0]; let sum = 0, k = 0;
+  for (const c of cs) { const l = level(c.id); n[l]++; if (l) { sum += l; k++; } }
+  const avg = k ? sum / k : 0;
+  return {n, total: cs.length, avg, color: !k ? LV[0] : avg < 1.75 ? LV[1] : avg < 2.5 ? LV[2] : LV[3], label: !k ? LVN[0] : avg < 1.75 ? LVN[1] : avg < 2.5 ? LVN[2] : LVN[3]};
+}
+const sbar = st => `<div class="sbar">${[3, 2, 1, 0].map(l => st.n[l] ? `<i style="width:${100 * st.n[l] / st.total}%;background:${LV[l]}"></i>` : "").join("")}</div>`;
+function mapHTML(filter, open) {
+  const cards = activeCards(filter);
+  return chapters().map(t => {
+    const ch = chNum(t[1]), cs = cards.filter(c => c.ch === ch);
+    if (!cs.length) return "";
+    const st = lvlStats(cs), key = "m" + ch + (open ? "x" : "");
+    const isOpen = open || mapOpen.has(key);
+    const secs = [...new Set(cs.map(c => sec2(c.sec)))].sort((a, b) => a.split(".").map(Number)[1] - b.split(".").map(Number)[1]);
+    return `<div class="card" style="padding:12px 14px"><div class="maph" data-key="${key}"><div class="row"><span><span class="dot" style="background:${st.color}"></span><b>${esc(t[1])}</b></span><span class="mute" style="flex:0;white-space:nowrap">${st.label} ${isOpen ? "▾" : "◂"}</span></div>${sbar(st)}</div>
+      ${isOpen ? secs.map(sn => { const sc = cs.filter(c => sec2(c.sec) === sn), ss = lvlStats(sc); return `<div class="secrow"><div class="row"><span style="font-size:15px"><span class="dot" style="background:${ss.color}"></span>${esc(secTitle(sn))}</span><span style="flex:0;white-space:nowrap"><button class="ghost" data-mopen="${secPage(sn) || sc[0].page}" style="padding:4px 6px">📖</button><button class="ghost" data-mprac="${esc(sn)}" style="padding:4px 6px">תרגול</button></span></div>${sbar(ss)}<div class="mute" style="font-size:12px">${ss.n[3]} חזק · ${ss.n[2]} בינוני · ${ss.n[1]} חלש · ${ss.n[0]} לא נבדק</div></div>`; }).join("") : ""}</div>`;
+  }).join("") + `<div class="mute center"><span style="color:${LV[3]}">●</span> חזק <span style="color:${LV[2]}">●</span> בינוני <span style="color:${LV[1]}">●</span> חלש <span style="color:${LV[0]}">●</span> לא נבדק</div>`;
+}
+function bindMap(root) {
+  $$("[data-key]", root).forEach(e => e.onclick = () => { const k = e.dataset.key; if (k.endsWith("x")) return; mapOpen.has(k) ? mapOpen.delete(k) : mapOpen.add(k); setTab(tab); });
+  $$("[data-mopen]", root).forEach(b => b.onclick = () => openPage(+b.dataset.mopen, null, tab));
+  $$("[data-mprac]", root).forEach(b => b.onclick = () => { const sn = b.dataset.mprac; sess = buildSession(c => sec2(c.sec) === sn, "סעיף " + sn, true); setTab("study"); });
+}
+
+/* ---------------- SEARCH (local, quotes only) ---------------- */
+const FINAL = {"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"}, HEB = /[א-ת]/, PRE = "והבלמשכ";
+const STOP = new Set("של את על עם יש אם או לא כל זה זו זאת הוא היא הם הן מה מי מתי איך למה כמה אני אנחנו צריך צריכה צריכים עושים עושה לעשות האם כי גם רק אבל the a an of to in is on for and or what when how".split(" "));
+const SYN = {"דיילת":["דייל","אצדא"],"דיילות":["דייל","אצדא"],"דיילים":["דייל","אצדא"],"דייל":["אצדא"],"אצדא":["דייל"],"טייס":["קברניט"],"קברניט":["טייס"],"כלכלית":["כלכל"],"מסכה":["מסיכה"],"מסיכה":["מסכה"],"חמצן":["oxygen"],"מגלשה":["slide"],"מטף":["הלון"],"דפיברילטור":["aed","דפיברילייטור"],"פינוי":["מילוט"],"מילוט":["פינוי"],"אש":["שריפה"],"שריפה":["אש"]};
+const norm = w => w.toLowerCase().replace(/[֑-ׇ]/g, "").replace(/["'׳״`]/g, "").replace(/[ךםןףץ]/g, c => FINAL[c]);
+const defect = w => w.length > 2 ? w[0] + w.slice(1).replace(/[וי]/g, "") : w;
+const STOPN = new Set([...STOP].map(norm));
+const SYNN = Object.fromEntries(Object.entries(SYN).map(([k, v]) => [norm(k), v.map(norm)]));
+const tokenize = t => (t.match(/[\p{L}\p{N}"'׳״]+/gu) || []).map(norm).filter(Boolean);
+function variants(w) {
+  const out = new Map(), add = (k, wt) => { if (k.replace("~", "").length >= 2 && (out.get(k) || 0) < wt) out.set(k, wt); };
+  const forms = [[w, 1]];
+  if (HEB.test(w)) {
+    let x = w; for (let i = 0; i < 3 && x.length > 3 && PRE.includes(x[0]); i++) { x = x.slice(1); forms.push([x, x.length >= 4 ? .65 : .5]); }
+    for (const [f, wt] of forms.slice()) { const m = f.match(/^(.{3,}?)(ימ|ות|ה|ת)$/); if (m) forms.push([m[1], wt * .85]); }
+  }
+  for (const [f, wt] of forms) { add(f, wt); if (HEB.test(f)) add("~" + defect(f), wt * .5); }
+  return out;
+}
+const SKIP_PAGE = p => (p <= 26) || (p >= 33 && p <= 41);
+/* --- Russian questions: stem words, map through the manual's RU->HE dictionary --- */
+const RU_END = ["иями","ями","ами","ого","его","ому","ему","ыми","ими","иях","ться","ется","ются","ешь","ишь","ях","ах","ия","ие","ий","ый","ой","ая","яя","ое","ее","ые","ую","юю","ом","ем","ам","ям","ов","ев","ей","ть","ся","ет","ют","ит","ат","ят","ут","ла","ли","ло","ал","ил","а","я","о","е","ы","и","у","ю","ь","й"];
+const ruStem = w => { w = w.toLowerCase().replace(/ё/g, "е"); for (const e of RU_END) if (w.length - e.length >= 3 && w.endsWith(e)) return w.slice(0, -e.length); return w; };
+const ruEq = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && Math.abs(a.length - b.length) <= 2 && (a.startsWith(b) || b.startsWith(a)));
+const RU_STOP = new Set("что как когда где кто ли и в во на с со по для при это эта этот надо нужно должна должен должны делать делает делают сделать если или у о об к ко мне я она он мы вы ты сколько какие какой какая каких какое есть быть будет можно чем от из за то же бы а но мой моя наш их его ее её там тут здесь так также ещё еще уже очень вообще".split(" "));
+const isRu = q => /[а-яё]/i.test(q);
+function ruToHe(q) {
+  const words = (q.match(/[а-яёa-z0-9]+/gi) || []).filter(w => !RU_STOP.has(w.toLowerCase()));
+  const st = words.map(ruStem), used = new Array(st.length).fill(false), groups = [], shown = [];
+  // longest phrases first
+  const cands = [];
+  for (const [phrases, he] of D.ru) for (const ph of phrases) cands.push([ph, he]);
+  cands.sort((a, b) => b[0].length - a[0].length);
+  for (const [ph, he] of cands) {
+    const idx = [];
+    for (const pw of ph) { const i = st.findIndex((w, k) => !used[k] && !idx.includes(k) && ruEq(w, pw)); if (i < 0) { idx.length = 0; break; } idx.push(i); }
+    if (idx.length) { idx.forEach(i => used[i] = true); groups.push(he); shown.push(he[0]); }
+  }
+  // latin / numbers (A320, PSU, ELT) pass through
+  words.forEach((w, i) => { if (!used[i] && /^[a-z0-9\/]+$/i.test(w)) { used[i] = true; groups.push([w]); shown.push(w); } });
+  return {groups, shown, unknown: words.filter((w, i) => !used[i])};
+}
+let IDX = null;
+function buildIndex() {
+  const inv = new Map(); let tot = 0, n = 0;
+  const lens = D.chunks.map((ch, ci) => {
+    if (SKIP_PAGE(ch.p) || /\.{6,}/.test(ch.t)) return 0;
+    const toks = tokenize(ch.t), keys = new Map();
+    for (const tok of toks) for (const [k, wt] of variants(tok)) keys.set(k, Math.max(keys.get(k) || 0, wt));
+    for (const tok of tokenize(ch.s)) if (!STOPN.has(tok)) for (const [k, wt] of variants(tok)) keys.set(k, Math.max(keys.get(k) || 0, wt * .7));
+    for (const [k, wt] of keys) { let a = inv.get(k); if (!a) inv.set(k, a = []); a.push(ci, wt); }
+    tot += toks.length; n++; return toks.length;
+  });
+  IDX = {inv, N: n, lens, avg: tot / n};
+}
+function qVariants(t) {
+  const vs = variants(t);
+  for (const s of SYNN[t] || []) for (const [k, wt] of variants(norm(s))) if ((vs.get(k) || 0) < wt * .8) vs.set(k, wt * .8);
+  return vs;
+}
+function search(qs) {
+  if (!IDX) buildIndex();
+  let qt, qv, ru = null;
+  if (isRu(qs)) {
+    ru = ruToHe(qs);
+    qt = ru.groups.map(g => g.join(" "));
+    qv = ru.groups.map(g => { const m = new Map(); for (const h of g) for (const t of tokenize(h)) if (!STOPN.has(t)) for (const [k, w] of qVariants(t)) if ((m.get(k) || 0) < w) m.set(k, w); return m; });
+  } else {
+    qt = [...new Set(tokenize(qs).filter(t => !STOPN.has(t) && t.length > 1))];
+    qv = qt.map(qVariants);
+  }
+  if (!qt.length) return {res: [], qt, keys: new Set(), ru};
+  const score = new Map(), hits = new Map(), allKeys = new Set();
+  qv.forEach(vs => {
+    const best = new Map();   // ci -> [score, weight]
+    for (const [k, qw] of vs) {
+      allKeys.add(k);
+      const post = IDX.inv.get(k); if (!post) continue;
+      const idf = Math.log(1 + IDX.N / (post.length / 2));
+      for (let i = 0; i < post.length; i += 2) { const w = qw * post[i + 1], v = idf * w, b = best.get(post[i]); if (!b || b[0] < v) best.set(post[i], [v, w]); }
+    }
+    for (const [ci, [v, w]] of best) { score.set(ci, (score.get(ci) || 0) + v); if (w >= .42) hits.set(ci, (hits.get(ci) || 0) + 1); }
+  });
+  let res = [...score].map(([ci, s]) => {
+    const cov = (hits.get(ci) || 0) / qt.length, ln = IDX.lens[ci] || IDX.avg;
+    return {ci, cov, sc: s * cov * cov / Math.sqrt(.4 + .6 * ln / IDX.avg)};
+  }).sort((a, b) => b.sc - a.sc).slice(0, 80);
+  // proximity: smallest window of chunk tokens that covers the matched query words
+  if (qt.length > 1) for (const r of res) {
+    const toks = tokenize(D.chunks[r.ci].t), pos = [];
+    toks.forEach((tok, i) => { const tv = variants(tok); qv.forEach((vs, qi) => { for (const [k, w] of vs) if (w >= .42 && tv.has(k)) { pos.push([i, qi]); break; } }); });
+    const need = new Set(pos.map(x => x[1])).size; if (need < 2) continue;
+    let bestSpan = 1e9; const cnt = new Map(); let have = 0, j = 0;
+    for (let i = 0; i < pos.length; i++) {
+      const q = pos[i][1]; cnt.set(q, (cnt.get(q) || 0) + 1); if (cnt.get(q) === 1) have++;
+      while (have === need) { bestSpan = Math.min(bestSpan, pos[i][0] - pos[j][0] + 1); const qj = pos[j][1]; cnt.set(qj, cnt.get(qj) - 1); if (!cnt.get(qj)) have--; j++; }
+    }
+    r.sc *= 1 + 1.5 * need / Math.max(need, bestSpan);
+  }
+  res = res.filter(r => r.cov > 0).sort((a, b) => b.sc - a.sc).slice(0, 20);
+  return {res, qt, keys: allKeys, ru};
+}
+function highlight(text, keys) {
+  return text.split(/([\p{L}\p{N}"'׳״]+)/u).map(part => {
+    if (!/[\p{L}\p{N}]/u.test(part)) return esc(part);
+    const vs = variants(norm(part));
+    for (const k of vs.keys()) if (keys.has(k) && k.replace("~", "").length > 1) return `<mark>${esc(part)}</mark>`;
+    return esc(part);
+  }).join("");
+}
+let lastQ = "";
+function viewSearch() {
+  const v = $("#view");
+  v.innerHTML = `<h1>חיפוש במדריך</h1><form id="sf"><div class="row"><input id="q" type="search" placeholder="מתי מורידים מסכות / когда снимают маски" value="${esc(lastQ)}" autocomplete="off"></div>
+    <div class="row" style="margin-top:8px"><button class="primary" id="ask" type="button">🤖 שאל את Claude</button><button id="find" type="submit">🔎 חיפוש מדויק</button></div></form>
+    <p class="mute">שאלי בעברית או ברוסית. 🤖 Claude מבין כל ניסוח ועונה בעברית רק לפי המדריך, עם ציטוטים שנבדקים מילה במילה (צריך אינטרנט). 🔎 חיפוש מדויק עובד גם בלי רשת.</p><div id="out"></div>`;
+  const run = () => {
+    lastQ = $("#q").value.trim(); const out = $("#out");
+    if (!lastQ) { out.innerHTML = ""; return; }
+    const {res, qt, keys, ru} = search(lastQ);
+    const ruNote = ru ? `<div class="card" style="padding:10px 14px"><span class="mute">חיפשתי:</span> ${ru.shown.map(h => `<span class="pill on">${esc(h)}</span>`).join("") || "—"}${ru.unknown.length ? `<div class="mute" style="margin-top:4px">לא הבנתי: ${ru.unknown.map(esc).join(", ")} — נסי מילה אחרת</div>` : ""}</div>` : "";
+    if (!res.length) { out.innerHTML = ruNote + `<div class="card center"><b>לא נמצא במדריך.</b><div class="mute">נסי מילה אחרת או מילה נרדפת.</div></div>`; return; }
+    if (false) { out.innerHTML = `<div class="card center"><b>לא נמצא במדריך.</b><div class="mute">נסי מילה אחרת או מילה נרדפת.</div></div>`; return; }
+    const strong = res.filter(r => r.cov >= .99).length;
+    out.innerHTML = ruNote + (strong ? "" : `<div class="card" style="background:#fff6e0"><b>אין פסקה שמכילה את כל המילים.</b> <span class="mute">אלה התוצאות הקרובות ביותר — בדקי שהן באמת עונות על השאלה.</span></div>`) +
+      `<div class="card">` + res.map(r => { const ch = D.chunks[r.ci]; return `<div class="res"><div class="meta"><span class="tag">${esc(ch.s.slice(0, 60))}</span><span>עמ' ${ch.p}</span></div><div class="t">${highlight(ch.t, keys)}</div><button class="ghost" data-open="${ch.p}" data-ci="${r.ci}">פתח בעמוד ←</button></div>`; }).join("") + `</div>`;
+    $$("[data-open]", out).forEach(b => b.onclick = () => openPage(+b.dataset.open, +b.dataset.ci));
+  };
+  $("#sf").onsubmit = e => { e.preventDefault(); $("#q").blur(); run(); };
+  $("#ask").onclick = () => { lastQ = $("#q").value.trim(); if (!lastQ) return; $("#q").blur(); renderAsk($("#out"), lastQ); };
+  if (lastAsk && lastAsk.q === lastQ) { renderAskResult($("#out"), lastAsk.o); } else if (lastQ) run();
+}
+
+/* ---------------- READER ---------------- */
+let readPage = null, readHl = null, openCh = null, readRet = null, readTxt = null;
+function openPage(p, ci, ret, txt) { readPage = p; readHl = ci ?? null; readRet = ret && ret !== "read" ? ret : null; readTxt = txt || (ci != null ? D.chunks[ci].t : null); setTab("read"); }
+function viewRead() {
+  const v = $("#view");
+  if (readPage) {
+    const pg = D.pages[readPage - 1], hlSet = readTxt ? new Set(tokenize(readTxt)) : null;
+    const isHl = l => { if (!hlSet) return false; const t = tokenize(l); return t.length >= 2 && t.filter(x => hlSet.has(x)).length / t.length >= .7; };
+    const secNums = new Set(D.toc.map(t => (t[1].match(/^(\d+(?:\.\d+)*)/) || [])[1]).filter(Boolean));
+    const lines = pg.lines.map(l => {
+      const m = l.match(/^(\d+(?:\.\d+)+|\d+)\.?\s/);
+      const cls = (m && secNums.has(m[1]) ? "h " : "") + (isHl(l) ? "hl" : "");
+      return `<p class="${cls}">${esc(l)}</p>`;
+    }).join("");
+    const sec = pg.section || "";
+    const secNo = (sec.match(/^(\d+(?:\.\d+)*)/) || [])[1];
+    const nCards = secNo ? activeCards(c => c.sec === secNo || c.sec.startsWith(secNo + ".")).length : 0;
+    v.innerHTML = `<div class="row" style="margin:0 -14px 6px;padding:8px 14px;position:sticky;top:0;z-index:5;background:var(--bg)">${readRet ? `<button class="primary" id="ret" style="flex:0;white-space:nowrap;width:auto;padding:8px 12px">→ חזרה לשאלה</button>` : `<button class="ghost" id="back" style="flex:0;white-space:nowrap">→ תוכן</button>`}<span class="mute center">עמוד ${readPage} מתוך ${D.pages.length}</span><span style="flex:0;width:60px"></span></div>
+      <div class="card pg">${lines || '<p class="mute">בעמוד זה יש בעיקר תרשים/תמונה. ראי את המדריך המודפס.</p>'}</div>
+      ${nCards ? `<button class="primary" id="cram">תרגלי את סעיף ${esc(secNo)} (${nCards} כרטיסים)</button><div style="height:8px"></div>` : ""}
+      <div class="row"><button id="prev" ${readPage <= 1 ? "disabled" : ""}>→ הקודם</button><button id="next" ${readPage >= D.pages.length ? "disabled" : ""}>הבא ←</button></div>`;
+    if ($("#back")) $("#back").onclick = () => { readPage = null; viewRead(); };
+    if ($("#ret")) $("#ret").onclick = () => { const r = readRet; readRet = null; readPage = null; setTab(r); };
+    $("#prev").onclick = () => { readPage--; readHl = null; readTxt = null; viewRead(); scrollTo(0, 0); };
+    $("#next").onclick = () => { readPage++; readHl = null; readTxt = null; viewRead(); scrollTo(0, 0); };
+    if ($("#cram")) $("#cram").onclick = () => { sess = buildSession(c => c.sec === secNo || c.sec.startsWith(secNo + "."), "סעיף " + secNo, true); setTab("study"); };
+    const hl = $(".hl"); if (hl) setTimeout(() => hl.scrollIntoView({block: "center"}), 50); else scrollTo(0, 0);
+    return;
+  }
+  let h = `<h1>המדריך</h1><div class="card" style="padding:6px 16px">`;
+  let curCh = null;
+  for (const [l, t, p] of D.toc) {
+    if (l === 1) { curCh = t; h += `<div class="toc1" data-ch="${esc(t)}"><span>${esc(t)}</span><span class="mute">${openCh === t ? "▾" : "◂"}</span></div>`; }
+    else if (openCh === curCh && l <= 3) h += `<div class="${l === 2 ? "toc2" : "toc3"}" data-p="${p}"><span>${esc(t)}</span><span class="mute">${p}</span></div>`;
+  }
+  v.innerHTML = h + `</div>`;
+  $$("[data-ch]").forEach(e => e.onclick = () => { openCh = openCh === e.dataset.ch ? null : e.dataset.ch; viewRead(); });
+  $$("[data-p]").forEach(e => e.onclick = () => openPage(+e.dataset.p));
+}
+
+/* ---------------- PROGRESS & SETTINGS ---------------- */
+function viewProg() {
+  const v = $("#view");
+  const rows = chapters().map(t => {
+    const n = chNum(t[1]), cs = activeCards(c => c.ch === n);
+    if (!cs.length) return `<div style="margin:10px 0"><div class="row"><span>${esc(t[1])}</span><span class="mute" style="flex:0;white-space:nowrap">בקרוב</span></div></div>`;
+    const seen = cs.filter(c => P[c.id]).length, strong = cs.filter(c => P[c.id] && P[c.id].S >= 21).length;
+    return `<div style="margin:12px 0"><div class="row"><span>${esc(t[1])}</span><span class="mute" style="flex:0;white-space:nowrap">${seen}/${cs.length}</span></div><div class="bar two"><i style="width:${100 * strong / cs.length}%"></i><i style="width:${100 * (seen - strong) / cs.length}%"></i></div></div>`;
+  }).join("");
+  const weak = activeCards(c => level(c.id) === 1).sort((a, b) => (H[a.id] ? H[a.id][0] / H[a.id][1] : 1) - (H[b.id] ? H[b.id][0] / H[b.id][1] : 1)).slice(0, 15);
+  const all = activeCards(), allSt = lvlStats(all);
+  v.innerHTML = `<h1>התקדמות</h1>
+    <div class="card"><div class="stat"><div><b style="color:${LV[3]}">${allSt.n[3]}</b><span class="mute">חזק</span></div><div><b style="color:${LV[2]}">${allSt.n[2]}</b><span class="mute">בינוני</span></div><div><b style="color:${LV[1]}">${allSt.n[1]}</b><span class="mute">חלש</span></div></div>${sbar(allSt)}<div class="mute center" style="margin-top:6px">${allSt.n[0]} מתוך ${all.length} עוד לא נבדקו · למפה מלאה: מבחנים ← אבחון מקיף</div></div>
+    <h2>מפת ידע</h2>${mapHTML(null, false)}
+    <h2>זכירה לטווח ארוך</h2><div class="card">${rows}<div class="mute" style="margin-top:8px"><span style="color:var(--ok)">■</span> זכור 3+ שבועות &nbsp; <span style="color:#8db6e6">■</span> בלמידה</div></div>
+    ${weak.length ? `<h2>נקודות חלשות</h2><div class="card">${weak.map(c => `<div class="res"><div class="t">${esc(c.q)}</div><div class="mute">סעיף ${esc(c.sec)} · ${H[c.id] ? Math.round(100 * H[c.id][0] / H[c.id][1]) + "% הצלחה" : ""}</div></div>`).join("")}<button class="primary" id="weak">תרגלי את החלשים</button></div>` : ""}
+    ${BAD.size ? `<h2>שאלות שסימנת כשגויות (${BAD.size})</h2><div class="card"><div class="mute">מוסתרות מהלימוד ומהמבחנים. שלחי גיבוי כדי שיתקנו אותן.</div>${[...BAD].map(byId).filter(Boolean).map(c => `<div class="res"><div class="t">${esc(c.q)}</div><div class="row"><span class="mute">עמ' ${c.page}</span><button class="ghost" data-unbad="${esc(c.id)}" style="flex:0;white-space:nowrap">החזירי</button></div></div>`).join("")}</div>` : ""}
+    <h2>הגדרות</h2><div class="card">
+      <b>סוגי מטוסים</b>
+      ${["E195", "A320", "A321"].map(a => `<label class="chk"><input type="checkbox" data-ac="${a}" ${S.ac.includes(a) ? "checked" : ""}> ${a === "E195" ? "Embraer 195" : a === "A320" ? "Airbus 320" : "Airbus 321 NEO LR"}</label>`).join("")}
+      <b>פרקים ללימוד</b>
+      ${chapters().map(t => { const n = chNum(t[1]); return n ? `<label class="chk"><input type="checkbox" data-ch="${n}" ${!S.chs || S.chs.includes(n) ? "checked" : ""}> ${esc(t[1])}</label>` : ""; }).join("")}
+      <b>כרטיסים חדשים ביום</b><div>${[10, 20, 30, 50, 100].map(n => `<span class="pill ${S.perDay === n ? "on" : ""}" data-pd="${n}">${n}</span>`).join("")}</div>
+      <div style="height:10px"></div><b>סדר כרטיסים חדשים</b><div><span class="pill ${S.order === "manual" ? "on" : ""}" data-or="manual">לפי סדר המדריך</span><span class="pill ${S.order === "mixed" ? "on" : ""}" data-or="mixed">מעורבב</span></div>
+    </div>
+    <h2>Claude (שאלות חופשיות)</h2><div class="card"><div class="mute">${D.apiKey ? "המפתח כבר מוגדר בגרסה הזו ✓ — אפשר להחליף כאן." : "הדביקי מפתח API של Anthropic (מתחיל ב-sk-ant-). נשמר רק במכשיר הזה."}</div><div style="height:8px"></div>
+      <div class="row"><input id="ak" type="password" placeholder="sk-ant-..." value="${esc(store.get("apikey", ""))}" autocomplete="off"><button id="aks" style="flex:0 0 auto;width:auto">שמור</button></div></div>
+    <h2>גיבוי</h2><div class="card"><div class="mute">ההתקדמות נשמרת רק במכשיר הזה. כדאי לשמור גיבוי מדי פעם.</div><div style="height:8px"></div>
+      <div class="row"><button id="exp">שמור גיבוי</button><button id="imp">שחזר מגיבוי</button></div><input type="file" id="impf" accept=".json,application/json" hidden></div>
+    <div class="row" style="margin-top:20px"><button id="logout" class="ghost">התנתק</button><button id="reset" class="ghost" style="color:var(--bad)">אפס התקדמות</button></div>
+    <p class="mute center">גרסת תוכן: ${esc(D.built)} · ${D.cards.length} כרטיסים · ${D.pages.length} עמודים</p>`;
+  bindMap(v);
+  if ($("#weak")) $("#weak").onclick = () => { const ids = new Set(weak.map(c => c.id)); sess = buildSession(c => ids.has(c.id), "חלשים", true); setTab("study"); };
+  $$("[data-ac]").forEach(i => i.onchange = () => { S.ac = $$("[data-ac]").filter(x => x.checked).map(x => x.dataset.ac); if (!S.ac.length) S.ac = ["E195", "A320", "A321"]; saveS(); sess = null; });
+  $$("[data-ch]").forEach(i => i.onchange = () => { const on = $$("[data-ch]").filter(x => x.checked).map(x => +x.dataset.ch); S.chs = on.length === chapters().length || !on.length ? null : on; saveS(); sess = null; });
+  $$("[data-pd]").forEach(p => p.onclick = () => { S.perDay = +p.dataset.pd; saveS(); sess = null; viewProg(); });
+  $$("[data-or]").forEach(p => p.onclick = () => { S.order = p.dataset.or; saveS(); sess = null; viewProg(); });
+  $$("[data-unbad]").forEach(b => b.onclick = () => { BAD.delete(b.dataset.unbad); saveBad(); viewProg(); });
+  $("#aks").onclick = () => { store.set("apikey", $("#ak").value.trim()); alert("נשמר ✓"); };
+  $("#exp").onclick = async () => {
+    const blob = new Blob([JSON.stringify({prog: P, settings: S, exams: store.get("exams", []), flags: [...FLAGS], hist: H, tests: TESTS, bad: [...BAD], scen: SCEN, at: new Date().toISOString()})], {type: "application/json"});
+    const file = new File([blob], `csm-backup-${today()}.json`, {type: "application/json"});
+    if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file]}); return; } catch {} }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  };
+  $("#imp").onclick = () => $("#impf").click();
+  $("#impf").onchange = async e => {
+    try { const j = JSON.parse(await e.target.files[0].text()); if (!j.prog) throw 0; P = j.prog; saveP(); if (j.settings) { S = Object.assign(S, j.settings); saveS(); } if (j.exams) store.set("exams", j.exams); if (j.flags) { FLAGS = new Set(j.flags); saveFlags(); } if (j.hist) { H = j.hist; store.set("hist", H); } if (j.tests) { TESTS = j.tests; saveTests(); } if (j.bad) { BAD = new Set(j.bad); saveBad(); } if (j.scen) { SCEN = j.scen; saveScen(); } alert("שוחזר ✓"); viewProg(); }
+    catch { alert("קובץ לא תקין"); }
+  };
+  $("#logout").onclick = () => { if (confirm("להתנתק? ההתקדמות נשמרת, אבל צריך להקליד סיסמה שוב.")) { localStorage.removeItem("csm_key"); location.reload(); } };
+  $("#reset").onclick = () => { if (confirm("למחוק את כל ההתקדמות? אי אפשר לבטל.")) { P = {}; saveP(); H = {}; store.set("hist", H); store.set("new", {}); TESTS = []; saveTests(); viewProg(); } };
+}
+
+/* ---------------- shell ---------------- */
+function setTab(t) { tab = t; $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); ({study: viewStudy, exam: viewExam, scen: viewScen, search: viewSearch, read: viewRead, prog: viewProg})[t](); if (t !== "read") scrollTo(0, 0); }
+$$("nav button").forEach(b => b.onclick = () => { if (b.dataset.t === "read") { if (tab === "read") readPage = null; readRet = null; } setTab(b.dataset.t); });
+function lockScreen(msg) {
+  $("#nav").hidden = true;
+  $("#view").innerHTML = `<div class="lock card center"><div class="big">✈️</div><h1>CSM</h1><p class="mute">הכניסי סיסמה (פעם אחת במכשיר)</p>
+    <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה"><div style="height:10px"></div><button class="primary" id="lb">כניסה</button></form><div class="err">${msg || ""}</div></div>`;
+  $("#lf").onsubmit = async e => {
+    e.preventDefault(); $("#lb").disabled = true; $("#lb").textContent = "פותח…";
+    try { D = await openData($("#pw").value); start(); }
+    catch (err) { lockScreen(String(err).includes("fetch") ? "אין חיבור לאינטרנט בפתיחה הראשונה" : "סיסמה שגויה"); }
+  };
+}
+function start() {
+  $("#nav").hidden = false;
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  setTab("study");
+}
+(async () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      reg.onupdatefound = () => { const w = reg.installing; w.onstatechange = () => { if (w.state === "installed" && navigator.serviceWorker.controller) {
+        const b = document.createElement("div"); b.className = "banner"; b.textContent = "יש עדכון למדריך/לכרטיסים — הקישי לרענון"; b.onclick = () => location.reload(); document.body.appendChild(b); } }; };
+    }).catch(() => {});
+  }
+  if (store.get("key")) { try { D = await openData(null); return start(); } catch { } }
+  lockScreen();
+})();
+</script>
+</body>
+</html>
