@@ -96,6 +96,24 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;
 const DAY = 864e5;
 let D = null;           // decrypted data: {toc,pages,chunks,cards,built}
 let tab = "study";
+let KEY = null;         // AES key (also opens pages.enc)
+// original page images: one encrypted file, downloaded once in the background, then offline
+let PIMG = null, pimgP = null;
+function loadPages() {
+  if (pimgP) return pimgP;
+  pimgP = (async () => {
+    if (!D.pagesVer) throw new Error("no pages");
+    const r = await fetch("pages.enc?v=" + D.pagesVer); if (!r.ok) throw new Error("HTTP " + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (String.fromCharCode(...buf.slice(0, 4)) !== "CSP1") throw new Error("bad file");
+    const plain = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(20, 32)}, KEY, buf.slice(32)));
+    const hl = new DataView(plain.buffer).getUint32(0), base = 4 + hl;
+    const idx = JSON.parse(new TextDecoder().decode(plain.subarray(4, base)));
+    PIMG = new Map(idx.map(([p, o, l]) => [p, URL.createObjectURL(new Blob([plain.subarray(base + o, base + o + l)], {type: "image/webp"}))]));
+    return PIMG;
+  })().catch(e => { pimgP = null; throw e; });
+  return pimgP;
+}
 
 /* ---------------- storage ---------------- */
 const store = {
@@ -143,6 +161,7 @@ async function openData(pw) {
   if (pw) key = await deriveKey(pw, salt);
   else { const raw = store.get("key"); if (!raw) throw new Error("nokey"); key = await crypto.subtle.importKey("raw", b64.dec(raw), "AES-GCM", true, ["decrypt"]); }
   const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv}, key, ct);
+  KEY = key;
   const json = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
   if (pw) store.set("key", b64.enc(await crypto.subtle.exportKey("raw", key)));
   return json;
@@ -870,7 +889,7 @@ function viewSearch() {
 }
 
 /* ---------------- READER ---------------- */
-let readPage = null, readHl = null, openCh = null, readRet = null, readTxt = null;
+let readPage = null, readHl = null, openCh = null, readRet = null, readTxt = null, showOrig = false;
 function openPage(p, ci, ret, txt) { readPage = p; readHl = ci ?? null; readRet = ret && ret !== "read" ? ret : null; readTxt = txt || (ci != null ? D.chunks[ci].t : null); setTab("read"); }
 function viewRead() {
   const v = $("#view");
@@ -887,7 +906,8 @@ function viewRead() {
     const secNo = (sec.match(/^(\d+(?:\.\d+)*)/) || [])[1];
     const nCards = secNo ? activeCards(c => c.sec === secNo || c.sec.startsWith(secNo + ".")).length : 0;
     v.innerHTML = `<div class="row" style="margin:0 -14px 6px;padding:8px 14px;position:sticky;top:0;z-index:5;background:var(--bg)">${readRet ? `<button class="primary" id="ret" style="flex:0;white-space:nowrap;width:auto;padding:8px 12px">→ חזרה לשאלה</button>` : `<button class="ghost" id="back" style="flex:0;white-space:nowrap">→ תוכן</button>`}<span class="mute center">עמוד ${readPage} מתוך ${D.pages.length}</span><span style="flex:0;width:60px"></span></div>
-      <div class="card pg">${lines || '<p class="mute">בעמוד זה יש בעיקר תרשים/תמונה. ראי את המדריך המודפס.</p>'}</div>
+      <div class="card pg">${lines || '<p class="mute">בעמוד זה יש בעיקר תרשים/תמונה — ראי את העמוד המקורי למטה.</p>'}</div>
+      ${D.pagesVer ? `<div id="orig">${(D.figs || []).includes(readPage) || !lines || showOrig ? `<div class="card center mute" style="padding:12px">📷 טוען את העמוד המקורי…</div>` : `<button id="showorig" style="width:100%">📄 הצג את העמוד המקורי (תמונות, טבלאות)</button>`}</div><div style="height:8px"></div>` : ""}
       ${nCards ? `<button class="primary" id="cram">תרגלי את סעיף ${esc(secNo)} (${nCards} כרטיסים)</button><div style="height:8px"></div>` : ""}
       <div class="row"><button id="prev" ${readPage <= 1 ? "disabled" : ""}>→ הקודם</button><button id="next" ${readPage >= D.pages.length ? "disabled" : ""}>הבא ←</button></div>`;
     if ($("#back")) $("#back").onclick = () => { readPage = null; viewRead(); };
@@ -896,6 +916,12 @@ function viewRead() {
     $("#next").onclick = () => { readPage++; readHl = null; readTxt = null; viewRead(); scrollTo(0, 0); };
     if ($("#cram")) $("#cram").onclick = () => { sess = buildSession(c => c.sec === secNo || c.sec.startsWith(secNo + "."), "סעיף " + secNo, true); setTab("study"); };
     const hl = $(".hl"); if (hl) setTimeout(() => hl.scrollIntoView({block: "center"}), 50); else scrollTo(0, 0);
+    const pgNo = readPage;
+    const drawOrig = () => loadPages().then(m => { const o = $("#orig"); if (!o || readPage !== pgNo || !m.get(pgNo)) return;
+        o.innerHTML = `<div class="card" style="padding:6px"><div class="mute center" style="font-size:13px;margin-bottom:4px">📄 העמוד המקורי · אפשר להגדיל באצבעות</div><img src="${m.get(pgNo)}" alt="עמוד ${pgNo}" style="width:100%;display:block;border-radius:8px"></div>`; })
+      .catch(() => { const o = $("#orig"); if (o) o.innerHTML = `<div class="card mute center" style="padding:12px">${navigator.onLine ? "לא הצלחתי לטעון את העמוד המקורי" : "העמודים המקוריים יורדו בפעם הבאה שיהיה אינטרנט"}</div>`; });
+    if ($("#showorig")) $("#showorig").onclick = () => { showOrig = true; $("#orig").innerHTML = `<div class="card center mute" style="padding:12px">📷 טוען…</div>`; drawOrig(); };
+    else if ($("#orig")) drawOrig();
     return;
   }
   let h = `<h1>המדריך</h1><div class="card" style="padding:6px 16px">`;
@@ -980,6 +1006,7 @@ function start() {
   $("#nav").hidden = false;
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   setTab("study");
+  setTimeout(() => loadPages().catch(() => {}), 4000);   // download page images in the background for offline use
 }
 (async () => {
   if ("serviceWorker" in navigator) {
