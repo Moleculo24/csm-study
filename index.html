@@ -555,7 +555,9 @@ const saveScen = () => { SCEN = SCEN.filter(x => !x.pre).slice(0, 60).concat(SCE
 const preScen = () => (D.scen || []).filter(x => S.ac.includes(x.ac));
 function scenGet(id) {
   let x = SCEN.find(y => y.id === id);
-  if (!x) { const p = (D.scen || []).find(y => y.id === id); if (p) { x = Object.assign(JSON.parse(JSON.stringify(p)), {pre: true, created: today(), i: 0, rev: {}, sc: {}, mine: {}, chk: {}}); SCEN.push(x); saveScen(); } }
+  const p = (D.scen || []).find(y => y.id === id);
+  if (!x) { if (p) { x = Object.assign(JSON.parse(JSON.stringify(p)), {pre: true, created: today(), i: 0, rev: {}, sc: {}, mine: {}, chk: {}}); SCEN.push(x); saveScen(); } }
+  else if (x.pre && p) { const c = JSON.parse(JSON.stringify(p)); for (const k of ["title", "situation", "ac", "combo", "steps", "gaps", "topic"]) if (k in c) x[k] = c[k]; }   // text always from the current build; only her progress is kept
   return x;
 }
 let curScen = null, scenBusy = null, scenKind = "mix", scenTopic = "all";
