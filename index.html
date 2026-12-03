@@ -57,7 +57,7 @@ nav button.on{color:var(--acc);font-weight:600}
 .res{border-bottom:1px solid var(--line);padding:12px 0}.res:last-child{border:0}
 .res .t{unicode-bidi:plaintext;font-size:16px}
 mark{background:#ffe680;border-radius:3px;padding:0 1px}
-.pg{white-space:normal}.pg p{margin:0 0 6px;unicode-bidi:plaintext}
+.pg{white-space:normal}.tblw{overflow-x:auto;margin:8px 0 10px;border-radius:6px}.tblw.hl{outline:3px solid #ffd54f}.tbl{border-collapse:collapse;width:100%;font-size:14px;direction:rtl}.tbl td{border:1px solid #9aa3b0;padding:4px 6px;vertical-align:top;white-space:pre-line;direction:rtl;text-align:right;min-width:2.2em}.tbl td.th{background:#e8eef7;font-weight:600}.pg p{margin:0 0 6px;unicode-bidi:plaintext}
 .pg p.h{font-weight:700;margin-top:12px;color:var(--acc)}
 .pg p.hl{background:#fff6cc;border-radius:6px}
 .toc1{font-weight:700;padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
@@ -928,7 +928,16 @@ function viewRead() {
     const pg = D.pages[readPage - 1], hlSet = readTxt ? new Set(tokenize(readTxt)) : null;
     const isHl = l => { if (!hlSet) return false; const t = tokenize(l); return t.length >= 2 && t.filter(x => hlSet.has(x)).length / t.length >= .7; };
     const secNums = new Set(D.toc.map(t => (t[1].match(/^(\d+(?:\.\d+)*)/) || [])[1]).filter(Boolean));
+    // rows of a table carry the prefix "⁣T<k>⁣": the first one draws table k, the others are skipped
+    const TM = /^⁣T(\d+)⁣/, drawn = new Set();
+    const tableHtml = (tb, hl) => `<div class="tblw${hl ? " hl" : ""}"><table class="tbl">${tb.rows.map((r, ri) => `<tr>${r.map(c => `<td${ri < Math.max(1, ...tb.rows[0].map(x => x.r)) ? ' class="th"' : ""}${c.c > 1 ? ` colspan="${c.c}"` : ""}${c.r > 1 ? ` rowspan="${c.r}"` : ""}${/[֐-׿]/.test(c.t) ? "" : ' dir="ltr"'}>${esc(c.t)}</td>`).join("")}</tr>`).join("")}</table></div>`;
     const lines = pg.lines.map(l => {
+      const tm = l.match(TM);
+      if (tm && pg.tables && pg.tables[+tm[1]]) {
+        const k = +tm[1]; if (drawn.has(k)) return ""; drawn.add(k);
+        return tableHtml(pg.tables[k], pg.lines.some(x => (x.match(TM) || [])[1] === tm[1] && isHl(x.replace(TM, ""))));
+      }
+      l = l.replace(TM, "");
       const m = l.match(/^(\d+(?:\.\d+)+|\d+)\.?\s/);
       const cls = (m && secNums.has(m[1]) ? "h " : "") + (isHl(l) ? "hl" : "");
       return `<p class="${cls}">${esc(l)}</p>`;
