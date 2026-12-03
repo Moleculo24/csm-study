@@ -986,7 +986,7 @@ function viewProg() {
     catch { alert("קובץ לא תקין"); }
   };
   $("#logout").onclick = () => { if (confirm("להתנתק? ההתקדמות נשמרת, אבל צריך להקליד סיסמה שוב.")) { localStorage.removeItem("csm_key"); location.reload(); } };
-  $("#reset").onclick = () => { if (confirm("למחוק את כל ההתקדמות? אי אפשר לבטל.")) { P = {}; saveP(); H = {}; store.set("hist", H); store.set("new", {}); TESTS = []; saveTests(); viewProg(); } };
+  $("#reset").onclick = () => { if (confirm("לאפס הכל?\nיימחקו: התקדמות, מבחנים, תרחישים, ⭐ סימונים ושאלות שסומנו ⚠.\nההגדרות והסיסמה נשארות. אי אפשר לבטל.")) { P = {}; saveP(); H = {}; store.set("hist", H); store.set("new", {}); TESTS = []; saveTests(); FLAGS = new Set(); saveFlags(); BAD = new Set(); saveBad(); SCEN = []; store.set("scen", SCEN); store.set("exams", []); sess = null; curTest = null; curScen = null; viewProg(); alert("הכל אופס ✓"); } };
 }
 
 /* ---------------- shell ---------------- */
