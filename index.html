@@ -76,6 +76,12 @@ mark{background:#ffe680;border-radius:3px;padding:0 1px}
 .secrow{border-top:1px solid #f0ede6;padding:8px 0;margin-top:6px}
 .maph{cursor:pointer}
 .trow{display:flex;align-items:center;gap:4px;border-bottom:1px solid #f0ede6}
+#zv{position:fixed;inset:0;z-index:50;background:#111;display:flex;flex-direction:column;direction:ltr}
+#zv .zbar{flex:none;display:flex;gap:6px;padding:8px;padding-top:max(8px,env(safe-area-inset-top));background:#222}
+#zv .zbar button{flex:1;font-size:18px;padding:8px 0;background:#333;color:#fff;border:0;border-radius:8px}
+#zv .box{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#zv img{display:block;max-width:none;background:#fff}
+#zv .hint{flex:none;color:#bbb;font-size:12px;text-align:center;padding:4px}
 </style>
 </head>
 <body>
@@ -113,6 +119,53 @@ function loadPages() {
     return PIMG;
   })().catch(e => { pimgP = null; throw e; });
   return pimgP;
+}
+
+// full-screen picture: pinch / buttons to zoom, rotate for sideways diagrams
+function zoomView(src) {
+  const ov = document.createElement("div"); ov.id = "zv";
+  ov.innerHTML = `<div class="zbar"><button data-z="x">✕</button><button data-z="r">⟳ סיבוב</button><button data-z="-">−</button><button data-z="+">+</button></div>
+    <div class="box"><img alt=""></div><div class="hint">שתי אצבעות להגדלה · הקשה כפולה ×2.5</div>`;
+  document.body.appendChild(ov);
+  const box = ov.querySelector(".box"), img = ov.querySelector("img");
+  let rot = 0, sc = 1, srcs = {0: src}, nat = null;
+  const fitW = () => { const r = nat.w / nat.h, bw = box.clientWidth, bh = box.clientHeight; return Math.min(bw, bh * r); };
+  const setScale = (v, cx, cy) => {
+    v = Math.max(1, Math.min(8, v));
+    cx = cx == null ? box.clientWidth / 2 : cx; cy = cy == null ? box.clientHeight / 2 : cy;
+    const fx = (box.scrollLeft + cx) / (img.offsetWidth || 1), fy = (box.scrollTop + cy) / (img.offsetHeight || 1);
+    sc = v; img.style.width = Math.round(fitW() * sc) + "px";
+    img.style.margin = sc === 1 ? "auto" : "0";
+    box.scrollLeft = fx * img.offsetWidth - cx; box.scrollTop = fy * img.offsetHeight - cy;
+  };
+  const show = () => { img.onload = () => { nat = {w: img.naturalWidth, h: img.naturalHeight}; setScale(1); }; img.src = srcs[rot]; };
+  const rotate = () => {
+    rot = (rot + 90) % 360;
+    if (srcs[rot]) return show();
+    const im = new Image(); im.onload = () => {
+      const c = document.createElement("canvas"), q = rot % 180;
+      c.width = q ? im.height : im.width; c.height = q ? im.width : im.height;
+      const g = c.getContext("2d"); g.translate(c.width / 2, c.height / 2); g.rotate(rot * Math.PI / 180); g.drawImage(im, -im.width / 2, -im.height / 2);
+      c.toBlob(b => { srcs[rot] = URL.createObjectURL(b); show(); }, "image/png");
+    }; im.src = src;
+  };
+  ov.querySelector(".zbar").onclick = e => { const z = e.target.dataset.z; if (!z) return;
+    if (z === "x") { ov.remove(); Object.entries(srcs).forEach(([k, u]) => k !== "0" && URL.revokeObjectURL(u)); }
+    else if (z === "r") rotate(); else setScale(sc * (z === "+" ? 1.5 : 1 / 1.5)); };
+  let pinch = null, lastTap = 0;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  box.addEventListener("touchstart", e => {
+    if (e.touches.length === 2) { const r = box.getBoundingClientRect();
+      pinch = {d: dist(e.touches), s: sc, cx: (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, cy: (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top}; e.preventDefault(); }
+    else if (e.touches.length === 1) { const now = Date.now(), r = box.getBoundingClientRect();
+      if (now - lastTap < 300) { setScale(sc > 1 ? 1 : 2.5, e.touches[0].clientX - r.left, e.touches[0].clientY - r.top); e.preventDefault(); }
+      lastTap = now; }
+  }, {passive: false});
+  box.addEventListener("touchmove", e => { if (pinch && e.touches.length === 2) { e.preventDefault(); setScale(pinch.s * dist(e.touches) / pinch.d, pinch.cx, pinch.cy); } }, {passive: false});
+  box.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null; });
+  ov.addEventListener("gesturestart", e => e.preventDefault());
+  box.addEventListener("dblclick", e => { if (Date.now() - lastTap < 1000) return; const r = box.getBoundingClientRect(); setScale(sc > 1 ? 1 : 2.5, e.clientX - r.left, e.clientY - r.top); });
+  show();
 }
 
 /* ---------------- storage ---------------- */
@@ -958,7 +1011,8 @@ function viewRead() {
     const hl = $(".hl"); if (hl) setTimeout(() => hl.scrollIntoView({block: "center"}), 50); else scrollTo(0, 0);
     const pgNo = readPage;
     const drawOrig = () => loadPages().then(m => { const o = $("#orig"); if (!o || readPage !== pgNo || !m.get(pgNo)) return;
-        o.innerHTML = `<div class="card" style="padding:6px"><div class="mute center" style="font-size:13px;margin-bottom:4px">📄 העמוד המקורי · אפשר להגדיל באצבעות</div><img src="${m.get(pgNo)}" alt="עמוד ${pgNo}" style="width:100%;display:block;border-radius:8px"></div>`; })
+        o.innerHTML = `<div class="card" style="padding:6px"><div class="mute center" style="font-size:13px;margin-bottom:4px">📄 העמוד המקורי · לחצי על התמונה להגדלה</div><img id="origimg" src="${m.get(pgNo)}" alt="עמוד ${pgNo}" style="width:100%;display:block;border-radius:8px"></div>${(D.notes || {})[pgNo] ? `<div class="card" style="white-space:pre-line;font-size:15px;margin-top:8px">${esc(D.notes[pgNo])}</div>` : ""}`;
+        $("#origimg").onclick = () => zoomView(m.get(-pgNo) || m.get(pgNo)); })
       .catch(() => { const o = $("#orig"); if (o) o.innerHTML = `<div class="card mute center" style="padding:12px">${navigator.onLine ? "לא הצלחתי לטעון את העמוד המקורי" : "העמודים המקוריים יורדו בפעם הבאה שיהיה אינטרנט"}</div>`; });
     if ($("#showorig")) $("#showorig").onclick = () => { showOrig = true; $("#orig").innerHTML = `<div class="card center mute" style="padding:12px">📷 טוען…</div>`; drawOrig(); };
     else if ($("#orig")) drawOrig();
