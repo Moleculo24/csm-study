@@ -1,4 +1,4 @@
-const V='csm-d6dace3d10e4';
+const V='csm-d95d4a0a4cff';
 const FILES=['./','index.html','data.enc','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='csm-pages').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
