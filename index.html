@@ -204,7 +204,27 @@ function preview(id, g) {
 const chapters = () => D.toc.filter(t => t[0] === 1 && /פרק\s*\d/.test(t[1]));
 const chNum = t => { const m = t.match(/פרק\s*(\d+)/); return m ? +m[1] : 0; };
 function activeCards(extra) {
-  return D.cards.filter(c => !BAD.has(c.id) && (!c.ac || c.ac.some(a => S.ac.includes(a))) && (!S.chs || S.chs.includes(c.ch)) && (!extra || extra(c)));
+  return D.cards.filter(c => !BAD.has(c.id) && (!c.ac || !c.ac.length || c.ac.some(a => S.ac.includes(a))) && (!S.chs || S.chs.includes(c.ch)) && (!extra || extra(c)));
+}
+
+/* ---------------- aircraft choice ---------------- */
+const ALLAC = ["A320", "A321", "E195"];
+const AC_SHORT = {A320: "Airbus 320", A321: "Airbus 321", E195: "Embraer 195"};
+const acAll = () => ALLAC.every(a => S.ac.includes(a));
+const acLabel = () => acAll() ? "כל המטוסים" : S.ac.map(a => AC_SHORT[a]).join(" + ");
+// which aircraft a manual heading is about (none = all aircraft)
+const AC_RX = {A321: /(?:A|Airbus|AIRBUS)[\s-]*321|321[\s-]*(?:NEO|LR|Airbus|AIRBUS)/, A320: /(?:A|Airbus|AIRBUS)[\s-]*320|320[\s-]*(?:CEO|ECO|Airbus|AIRBUS)/, E195: /Embraer|EMBRAER|E[\s-]*19[05]/};
+const titleAc = t => ALLAC.filter(a => AC_RX[a].test(t));
+function viewAcPick(back) {
+  $("#nav").hidden = true;
+  $("#view").innerHTML = `<div class="card center" style="margin-top:30px"><div class="big">✈️</div><h1>על איזה מטוס את לומדת?</h1>
+    <p class="mute">השאלות, המבחנים והתרחישים יותאמו למטוס. אפשר להחליף בכל רגע, וההתקדמות נשמרת.</p>
+    ${ALLAC.map(a => `<button class="${S.ac.length === 1 && S.ac[0] === a ? "primary" : ""}" data-pick="${a}" style="width:100%;margin:5px 0;font-size:18px">${a === "A321" ? "Airbus 321 NEO LR" : AC_SHORT[a]}</button>`).join("")}
+    <button class="${acAll() ? "primary" : ""}" data-pick="all" style="width:100%;margin:5px 0;font-size:18px">כל המטוסים ביחד</button></div>`;
+  $$("[data-pick]").forEach(b => b.onclick = () => {
+    S.ac = b.dataset.pick === "all" ? ALLAC.slice() : [b.dataset.pick]; S.acPicked = true; saveS(); sess = null;
+    $("#nav").hidden = false; setTab(back || "study");
+  });
 }
 
 /* ---------------- card renderer ---------------- */
@@ -281,7 +301,7 @@ function viewStudy() {
     const due = cards.filter(c => P[c.id] && P[c.id].due <= now).length;
     const fresh = cards.filter(c => !P[c.id]).length, left = Math.max(0, S.perDay - newToday());
     const learned = cards.filter(c => P[c.id]).length;
-    v.innerHTML = `<h1>לימוד</h1>
+    v.innerHTML = `<div class="row" style="align-items:center"><h1 style="margin:0">לימוד</h1><button class="ghost" id="acpick" style="flex:0;white-space:nowrap">✈️ ${esc(acLabel())} · החלפה</button></div>
       ${sess && sess.done ? `<div class="card center"><div class="big">🎉</div><b>סיימת את הסשן!</b><div class="mute">${sess.done} כרטיסים</div></div>` : ""}
       <div class="card"><div class="stat"><div><b>${due}</b><span class="mute">לחזרה היום</span></div><div><b>${Math.min(left, fresh)}</b><span class="mute">חדשים היום</span></div><div><b>${learned}/${cards.length}</b><span class="mute">נלמדו</span></div></div>
       <div class="bar" style="margin-top:14px"><i style="width:${cards.length ? 100 * learned / cards.length : 0}%"></i></div></div>
@@ -291,6 +311,7 @@ function viewStudy() {
       <h2>תרגול לפי פרק</h2><div class="mute">חזרה חופשית על כל הכרטיסים של פרק (נשמר בהתקדמות)</div>
       ${chapters().map(t => { const n = chNum(t[1]); const k = activeCards(c => c.ch === n).length; return k ? `<button class="toc2" style="width:100%;background:none;border-radius:0" data-cram="${n}"><span>${esc(t[1])}</span><span class="mute">${k} ›</span></button>` : ""; }).join("")}
       <p class="mute center" style="margin-top:20px">חזרה מרווחת (FSRS): כרטיס שאת יודעת יחזור בעוד ימים/שבועות, כרטיס ששכחת — עוד דקה.</p>`;
+    $("#acpick").onclick = () => viewAcPick("study");
     if ($("#go")) $("#go").onclick = () => { sess = buildSession(null, "יומי"); viewStudy(); };
     if ($("#more")) $("#more").onclick = () => { const n = store.get("new", {}); n[today()] = newToday() - 10; store.set("new", n); viewStudy(); };
     $("#flg").onclick = () => { sess = buildSession(c => FLAGS.has(c.id), "מסומנות", true); if (!sess.queue.length) { sess = null; alert("עוד לא סימנת שאלות. הקישי ☆ בפינת השאלה."); } viewStudy(); };
@@ -660,7 +681,7 @@ function viewScen() {
       <p class="mute">Claude ממציא מצב אמיתי בטיסה מתוך המדריך — לפעמים כמה אירועים יחד. את עונה צעד אחרי צעד (בעברית או ברוסית), ואז רואה את התשובה לפי המדריך עם ציטוטים שנבדקו מילה במילה ומספר עמוד. תרחישים נבחרים קודם מהנושאים החלשים שלך.</p>
       <div class="card"><b>סוג</b><div>${[["mix", "🎲 מעורב"], ["combo", "🔗 משולב (2-3 אירועים)"], ["single", "אירוע אחד"]].map(([k, t]) => `<span class="pill ${scenKind === k ? "on" : ""}" data-k="${k}">${t}</span>`).join("")}</div>
         <div style="height:10px"></div><b>נושא</b><div>${SC_TOPICS.map(([k, t]) => `<span class="pill ${scenTopic === k ? "on" : ""}" data-tp="${k}">${t}</span>`).join("")}</div>
-        <div class="mute" style="margin-top:8px;font-size:13px">מטוסים: ${S.ac.map(a => ACN[a]).join(" · ")} (משנים ב״התקדמות״)</div></div>
+        <div class="mute" style="margin-top:8px;font-size:13px">מטוסים: ${S.ac.map(a => ACN[a]).join(" · ")} <button class="ghost" id="acpick2" style="padding:2px 6px">החלפה</button></div></div>
       <button id="gen" style="width:100%">🎭 Claude ימציא תרחיש חדש (אינטרנט)</button>
       ${pre.length ? `<h2>תרחישים מוכנים · ${pre.length}</h2><div class="mute" style="margin-bottom:8px">עובדים גם בלי אינטרנט. ${preDone} הושלמו.</div>
         ${preNext ? `<button class="primary" data-op="${preNext.id}">▶ התרחיש הבא${preNext.i ? " (המשך)" : ""}: ${esc(preNext.title)}</button><div style="height:8px"></div>` : ""}
@@ -669,6 +690,7 @@ function viewScen() {
       ${own.length ? `<h2>תרחישים שיצרתי</h2>` + own.map(x => { const s = scenScore(x), done = x.i >= x.steps.length; return `<div class="card" style="padding:14px"><div class="row"><b style="font-size:16px">${x.combo ? "🔗 " : ""}${esc(x.title)}</b><span class="mute" style="flex:0;white-space:nowrap">${x.created}</span></div>
         <div class="row mute" style="font-size:14px;margin-top:4px"><span>✈️ ${x.ac} · ${Math.min(x.i, x.steps.length)}/${x.steps.length}</span>${s != null ? `<b style="flex:0;color:${s >= 85 ? "var(--ok)" : s >= 60 ? "var(--warn)" : "var(--bad)"}">${s}%</b>` : ""}</div>
         <div class="row" style="margin-top:8px"><button class="primary" data-op="${x.id}" style="padding:10px">${done ? "צפי" : x.i ? "המשיכי" : "התחילי"}</button><button data-rs="${x.id}" style="padding:10px">שוב מההתחלה</button><button data-del="${x.id}" class="ghost" style="flex:0;color:var(--bad)">🗑</button></div></div>`; }).join("") : ""}`;
+    if ($("#acpick2")) $("#acpick2").onclick = () => viewAcPick("scen");
     $$("[data-k]").forEach(p => p.onclick = () => { scenKind = p.dataset.k; viewScen(); });
     $$("[data-tp]").forEach(p => p.onclick = () => { scenTopic = p.dataset.tp; viewScen(); });
     $$("[data-op]").forEach(b => b.onclick = () => { curScen = b.dataset.op; viewScen(); scrollTo(0, 0); });
@@ -933,9 +955,13 @@ function viewRead() {
     else if ($("#orig")) drawOrig();
     return;
   }
-  let h = `<h1>המדריך</h1><div class="card" style="padding:6px 16px">`;
-  let curCh = null;
+  const onlyMine = !acAll() && !S.readAll;
+  const mineOk = t => { const a = titleAc(t); return !onlyMine || !a.length || a.some(x => S.ac.includes(x)); };
+  let h = `<h1>המדריך</h1>${acAll() ? "" : `<div style="margin-bottom:8px"><span class="pill ${onlyMine ? "on" : ""}" data-rm="mine">✈️ רק ${esc(acLabel())}</span><span class="pill ${onlyMine ? "" : "on"}" data-rm="all">📖 כל המדריך</span></div>`}<div class="card" style="padding:6px 16px">`;
+  let curCh = null, skipCh = false;
   D.toc.forEach(([l, t, p], i) => {
+    if (l === 1) skipCh = !mineOk(t);
+    if (skipCh || !mineOk(t)) { if (l === 1) curCh = t; return; }
     if (l === 1) {
       curCh = t;
       const kids = D.toc[i + 1] && D.toc[i + 1][0] > 1;
@@ -950,6 +976,7 @@ function viewRead() {
   });
   v.innerHTML = h + `</div>`;
   $$("[data-ch]").forEach(e => e.onclick = () => { openCh = openCh === e.dataset.ch ? null : e.dataset.ch; viewRead(); });
+  $$("[data-rm]").forEach(e => e.onclick = () => { S.readAll = e.dataset.rm === "all"; saveS(); viewRead(); });
   $$("[data-p]").forEach(e => e.onclick = () => openPage(+e.dataset.p));
 }
 
@@ -1023,7 +1050,7 @@ function lockScreen(msg) {
 function start() {
   $("#nav").hidden = false;
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  setTab("study");
+  if (!S.acPicked) viewAcPick("study"); else setTab("study");
   setTimeout(() => loadPages().catch(() => {}), 4000);   // download page images in the background for offline use
 }
 (async () => {
