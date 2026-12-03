@@ -697,12 +697,13 @@ function viewScen() {
         <div class="mute" style="margin-top:8px">${st.quotes.length ? (bad ? `<span style="color:var(--bad)">${bad} ציטוטים לא אומתו — בדקי בעמוד</span>` : `<span style="color:var(--ok)">✓ כל הציטוטים אומתו מילה במילה</span>`) : `<span style="color:var(--bad)">אין ציטוט — בדקי במדריך</span>`}</div>
         ${st.quotes.map(x => `<div class="src" style="${x.ok ? "" : "border-right-color:var(--bad)"}">${x.ok ? "✓" : "⚠"} ״${esc(x.text)}״\n<span class="mute">${esc((x.sec || "").slice(0, 60))} · עמ' ${x.page}</span></div>${x.page ? `<button class="ghost" data-open="${x.page}" data-q="${esc(x.text)}">פתחי בעמוד ←</button>` : ""}`).join("")}`;
       if (sc.sc[j] == null) h += `<div class="rate three"><button class="r1" data-g="0">לא ידעתי</button><button class="r2" data-g="0.5">חלקית</button><button class="r3" data-g="1">ידעתי</button></div>`;
+      h += `<button class="ghost" data-redo="${j}" style="width:100%;margin-top:6px">↺ לענות שוב על השלב הזה${j < sc.i ? " (והשלבים שאחריו)" : ""}</button>`;
     }
     return h + `</div>`;
   };
   const done = sc.i >= sc.steps.length, s = scenScore(sc);
   const secs = [...new Set(sc.steps.flatMap(st => st.quotes.map(x => x.s2)).filter(Boolean))];
-  v.innerHTML = `<div class="row" style="margin:6px 0"><button class="ghost" id="bk" style="flex:0;white-space:nowrap">→ תרחישים</button><span></span></div>
+  v.innerHTML = `<div class="row" style="margin:6px 0"><button class="ghost" id="bk" style="flex:0;white-space:nowrap">→ תרחישים</button><span></span>${sc.i || Object.keys(sc.rev).length ? `<button class="ghost" id="restart" style="flex:0;white-space:nowrap">↺ מההתחלה</button>` : ""}</div>
     <div class="card" style="background:#fffaf0"><div class="meta"><span class="tag">${sc.combo ? "🔗 תרחיש משולב" : "🎭 תרחיש"}</span><span>✈️ ${ACN[sc.ac] || sc.ac}</span></div><h1 style="margin:2px 0 8px">${esc(sc.title)}</h1><div style="white-space:pre-line;unicode-bidi:plaintext;font-size:17px">${esc(sc.situation)}</div></div>
     ${sc.steps.slice(0, Math.min(sc.i + 1, sc.steps.length)).map(stepHTML).join("")}
     ${done ? `<div class="card center"><div class="big">${s >= 85 ? "🏆" : s >= 60 ? "👍" : "💪"}</div><b style="font-size:26px">${s}%</b>
@@ -710,6 +711,12 @@ function viewScen() {
       ${secs.length ? `<div class="mute" style="margin-top:10px;text-align:right">נושאים בתרחיש: ${secs.map(x => esc(secTitle(x))).join(" · ")}</div><div style="height:8px"></div><button class="primary" id="drill">📚 תרגלי את הנושאים האלה</button>` : ""}
       <div style="height:8px"></div><button id="again">🎭 תרחיש חדש</button></div>` : ""}`;
   $("#bk").onclick = () => { curScen = null; viewScen(); scrollTo(0, 0); };
+  if ($("#restart")) $("#restart").onclick = () => { Object.assign(sc, {i: 0, rev: {}, sc: {}, mine: {}, chk: {}}); saveScen(); viewScen(); scrollTo(0, 0); };
+  $$("[data-redo]", v).forEach(b => b.onclick = () => {
+    const k = +b.dataset.redo;
+    for (let x = k; x < sc.steps.length; x++) { delete sc.rev[x]; delete sc.sc[x]; delete sc.chk[x]; }
+    sc.i = k; saveScen(); viewScen(); const e = $("#stp" + k); if (e) e.scrollIntoView({block: "start"});
+  });
   $$("[data-open]", v).forEach(b => b.onclick = () => openPage(+b.dataset.open, null, "scen", b.dataset.q));
   const j = sc.i;
   if ($("#mine")) {
