@@ -935,10 +935,19 @@ function viewRead() {
   }
   let h = `<h1>המדריך</h1><div class="card" style="padding:6px 16px">`;
   let curCh = null;
-  for (const [l, t, p] of D.toc) {
-    if (l === 1) { curCh = t; h += `<div class="toc1" data-ch="${esc(t)}"><span>${esc(t)}</span><span class="mute">${openCh === t ? "▾" : "◂"}</span></div>`; }
+  D.toc.forEach(([l, t, p], i) => {
+    if (l === 1) {
+      curCh = t;
+      const kids = D.toc[i + 1] && D.toc[i + 1][0] > 1;
+      // a part without sub-sections (cover, list of pages, contents) opens its page directly
+      if (!kids) h += `<div class="toc1" data-p="${p}"><span>${esc(t)}</span><span class="mute">${p}</span></div>`;
+      else {
+        h += `<div class="toc1" data-ch="${esc(t)}"><span>${esc(t)}</span><span class="mute">${openCh === t ? "▾" : "◂"}</span></div>`;
+        if (openCh === t) h += `<div class="toc2" data-p="${p}"><span>📖 תחילת הפרק</span><span class="mute">${p}</span></div>`;
+      }
+    }
     else if (openCh === curCh && l <= 3) h += `<div class="${l === 2 ? "toc2" : "toc3"}" data-p="${p}"><span>${esc(t)}</span><span class="mute">${p}</span></div>`;
-  }
+  });
   v.innerHTML = h + `</div>`;
   $$("[data-ch]").forEach(e => e.onclick = () => { openCh = openCh === e.dataset.ch ? null : e.dataset.ch; viewRead(); });
   $$("[data-p]").forEach(e => e.onclick = () => openPage(+e.dataset.p));
